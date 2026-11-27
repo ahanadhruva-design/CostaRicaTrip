@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costa Rica Trip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel guide for a family of 11, warm and clear
+   IDEA a vintage travel poster series: one painted landscape per stop
+   PICTURE illustrated panorama coast -> cloud forest -> volcano; each place tab gets its own scene
+   COLOUR white ground, deep green-black ink; turquoise coast, forest green, volcano orange
+   TYPE Unbounded for place names, Figtree for details
+   LAYOUT sticky place tabs, scene band, section switcher, ticket-stub days; desktop day = details + ideas side by side */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1513);--ink:light-dark(#11211c,#e8efec);--mute:light-dark(#4f625c,#a6b8b2);
+--line:light-dark(#dde6e2,#25332f);--panel:light-dark(#f5f8f6,#14201d);
+--accent:#0a8ea0;--tint:light-dark(#e2f5f7,#0f2a2e);--accent-ink:light-dark(#05535e,#8fe0ea);
+--sky1:light-dark(#9fe0ea,#10283f);--sky2:light-dark(#d8f3f6,#1b3d5a);--sun:light-dark(#ffc94a,#f4f1d0);
+--sea1:light-dark(#0b8fa3,#0a4f5e);--sea2:light-dark(#2bb3c6,#13687a);--sand:light-dark(#f2d49b,#6b5a3c);
+--leaf:light-dark(#1e7a3c,#174f2d);--trunk:light-dark(#6b4a2b,#3e2b1a);
+--mist:light-dark(#e3f0e8,#1a2b33);--h1:light-dark(#9cc9ad,#244a37);--h2:light-dark(#5ea57b,#1d3d2c);--h3:light-dark(#2e7a50,#152e21);--h4:light-dark(#1b5a39,#0d1f16);
+--dusk1:light-dark(#f08a5d,#2a1630);--dusk2:light-dark(#fbc28c,#5c2a2a);--rock:light-dark(#3b3a48,#1b1a24);--rock2:light-dark(#5c5a6b,#2e2c3a);--lava:#ff6b2c;--pool:light-dark(#5fd0d6,#2a8f96)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-place=forest]{--accent:#2f7a4e;--tint:light-dark(#e5f2ea,#12261b);--accent-ink:light-dark(#1d5435,#9bd8b2)}
+body[data-place=volcano]{--accent:#d4572a;--tint:light-dark(#fbeae2,#2c1710);--accent-ink:light-dark(#8f3412,#ffb48f)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Figtree,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+a{color:var(--accent-ink)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:60px}
+.brand{font:800 15px Unbounded,sans-serif;white-space:nowrap}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:10px;margin-left:auto}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1.5px solid var(--line);background:transparent;border-radius:99px;padding:9px 16px;font-weight:600;font-size:15px;cursor:pointer;min-height:44px}
+.tab[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab:focus-visible,.seg button:focus-visible,.stub:focus-visible,.row:focus-visible,.stop:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.scene{position:relative;height:clamp(220px,32vw,340px);overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.scene .cap{position:absolute;left:0;right:0;top:clamp(20px,4vw,44px)}
+.scene h1{font-size:clamp(32px,5.4vw,60px);max-width:11ch}
+.scene .sub{margin-top:10px;font-weight:600;font-size:17px}
+.band{padding-block:clamp(24px,4vw,48px)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--line);width:max-content;max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;min-height:44px;white-space:nowrap}
+.seg button[aria-selected=true]{background:var(--accent);color:#fff}
+.stubs{display:flex;gap:10px;overflow-x:auto;padding:18px 2px 8px;scroll-snap-type:x mandatory}
+.stub{flex:none;scroll-snap-align:start;width:92px;padding:12px 8px 10px;border:0;cursor:pointer;text-align:center;border-radius:12px;background:var(--panel);
+ -webkit-mask:radial-gradient(circle 7px at 0 62%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 62%,#0000 98%,#000) right/51% 100% no-repeat;
+ mask:radial-gradient(circle 7px at 0 62%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 62%,#0000 98%,#000) right/51% 100% no-repeat}
+.stub .d{display:block;font:800 28px/1 Unbounded,sans-serif}
+.stub .w{font-size:13px;font-weight:600;color:var(--mute)}
+.stub .s{display:block;margin-top:8px;padding-top:6px;border-top:1.5px dashed var(--line);font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.stub.open .s{color:var(--accent-ink)}
+.stub[aria-selected=true]{background:var(--accent);color:#fff}
+.stub[aria-selected=true] .w,.stub[aria-selected=true] .s{color:#fff}
+.stub[aria-selected=true] .s{border-color:#ffffff80}
+.day{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:20px}
+.day h2{font-size:clamp(26px,3.4vw,38px)}
+.kicker{font-weight:600;color:var(--accent-ink);margin:0 0 8px}
+.facts{margin:20px 0 0;display:grid;gap:0}
+.fact{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.fact dt{font-weight:700;color:var(--mute);font-size:15px}
+.fact dd{margin:0}
+.warn{background:var(--tint);border-radius:14px;padding:14px 16px;margin-top:16px;color:var(--accent-ink);font-weight:500}
+.side h3,.blk h3{font-size:18px;margin-bottom:12px}
+.mini{display:grid;gap:8px;margin-bottom:28px}
+.mini button{display:flex;justify-content:space-between;gap:12px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px}
+.mini button:hover{border-color:var(--accent)}
+.mini b{font-weight:700}
+.mini span{color:var(--mute);font-size:14px;white-space:nowrap}
+.empty{color:var(--mute);margin:0 0 28px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:20px}
+.card{border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.card h3{font-size:19px;line-height:1.15}
+.card p{margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--panel);color:var(--mute);white-space:nowrap}
+.tag.a{background:var(--tint);color:var(--accent-ink)}
+.note{font-size:15px;color:var(--mute)}
+.note b{color:var(--ink);font-weight:600}
+.links{display:flex;gap:16px;margin-top:auto;padding-top:6px;font-weight:600;font-size:15px}
+.hotel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:20px}
+.hotel h2{font-size:clamp(26px,3.4vw,38px)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:20px}
+.big div{background:var(--tint);border-radius:16px;padding:16px}
+.big small{display:block;font-weight:600;color:var(--accent-ink)}
+.big strong{font:800 clamp(20px,2.4vw,26px)/1.1 Unbounded,sans-serif;white-space:nowrap}
+.intro{max-width:70ch;margin:16px 0 0;color:var(--mute)}
+.ov{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.ov h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
+.stops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:-34px;position:relative}
+.stop{border:0;text-align:left;cursor:pointer;border-radius:18px;padding:16px 18px;color:#fff;min-height:44px;box-shadow:0 1px 0 #0001}
+.stop b{display:block;font:800 clamp(16px,2vw,22px)/1.1 Unbounded,sans-serif}
+.stop span{font-weight:500;font-size:15px;opacity:.92}
+.plan{display:grid}
+.row{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 4px;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;cursor:pointer;min-height:44px}
+.row:hover{background:var(--panel)}
+.row .dt{font:800 15px Unbounded,sans-serif;white-space:nowrap}
+.row .dt small{display:block;font:600 13px Figtree,sans-serif;color:var(--mute)}
+.row .wh{font-size:14px;color:var(--mute)}
+.dot{width:12px;height:12px;border-radius:50%}
+.blk{border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.blk ul{margin:0;padding-left:18px}.blk li{margin-bottom:8px}
+.fl{display:grid;gap:10px}
+.fl div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.fl b{font:800 14px Unbounded,sans-serif;white-space:nowrap}
+.nowrap{white-space:nowrap}
+.grp+.grp{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.gh{margin:0 0 10px;color:var(--mute);font-size:15px}.gh b{color:var(--ink)}
+.leg{background:var(--panel);border-radius:14px;padding:12px 14px}
+.lh{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}.lh b{font:800 14px Unbounded,sans-serif}.lh span{color:var(--mute);font-weight:600;white-space:nowrap}
+.lt{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.lt i{font-style:normal;color:var(--mute)}
+.lt small{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.lt strong{font:800 clamp(17px,2vw,20px)/1.2 Unbounded,sans-serif;white-space:nowrap}
+.lt small.tz{font-weight:500}
+.fk{display:block;margin-top:6px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--sc) 14%,var(--bg));font-size:15px;width:max-content;max-width:100%}.fk b{font:800 13px Unbounded,sans-serif;margin-right:4px}
+.fx{border-radius:14px;background:var(--panel)}.fx+.fx{margin-top:10px}
+.fx summary{list-style:none;cursor:pointer;display:grid;gap:6px;padding:14px 16px;border-radius:14px}
+.fx summary::-webkit-details-marker{display:none}
+.fx summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fx .gh{margin:0 0 2px}
+.kf{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;font-size:16px}.kf b{font:800 14px/1.6 Unbounded,sans-serif;white-space:nowrap}
+.more{font-size:14px;font-weight:600;color:var(--accent-ink);margin-top:4px}.more::after{content:" ▾"}
+.fx[open] .more::after{content:" ▴"}
+.fxb{padding:0 12px 14px}.fxb .leg{background:var(--bg)}
+.tzbox{background:var(--tint);color:var(--accent-ink);border-radius:14px;padding:12px 14px;font-size:15px;margin-bottom:16px}.tzbox b{display:block;font-weight:700}
+.tot{display:flex;align-items:center;gap:12px;margin-bottom:10px}.tot strong{font:800 clamp(24px,2.6vw,30px)/1 Unbounded,sans-serif;white-space:nowrap}.tot span{font-size:14px;color:var(--mute);line-height:1.35}
+.lay{margin:6px 0;padding-left:14px;font-size:14px;color:var(--mute);border-left:2px dashed var(--line);margin-left:14px}
+.stay{border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:14px;background:color-mix(in srgb,var(--sc) 6%,var(--bg))}
+.sth{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;text-align:left;padding:14px 16px;background:var(--sc);color:#fff;min-height:44px}
+button.sth{cursor:pointer}button.sth:hover{filter:brightness(1.08)}
+.sth b{display:block;font:800 clamp(15px,1.8vw,18px)/1.15 Unbounded,sans-serif}
+.sth span span{font-size:14px;font-weight:500;opacity:.92}
+.nts{flex:none;font-weight:700;font-size:13px;padding:4px 10px;border-radius:99px;background:#ffffff2e;white-space:nowrap}
+.stay .row{padding-inline:16px;width:100%}.sth+.row{border-top:0}
+.rec{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:20px;background:var(--tint);border-radius:22px;padding:clamp(18px,3vw,32px)}
+.rec h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:12px}.rec p{margin:0}
+.incl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.incl li{background:var(--bg);border-radius:14px;padding:12px 14px}.incl b{display:block}.incl span{color:var(--mute);font-size:15px}
+.prop{counter-reset:none;padding-left:0}
+.alth{font-size:clamp(20px,2.4vw,24px);margin-top:36px}
+.card.alt{background:var(--panel)}
+.skip{background:var(--bg);border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:15px}.skip b{color:var(--accent-ink)}
+@media(max-width:820px){.rec{grid-template-columns:minmax(0,1fr)}}
+.vg{border-radius:12px;padding:10px 12px;background:light-dark(#eaf5ec,#14281b);color:light-dark(#1d5435,#a6dcb7)}.vg b{display:block;font:800 15px/1.3 Unbounded,sans-serif}.vg span{font-size:14px}
+.vg-some,.vg-half{background:var(--panel);color:var(--ink)}.vg-half b{color:light-dark(#2f6b45,#9bd8b2)}.vg-some b{color:var(--mute)}
+.pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 6px}
+.pk>div{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel)}
+.pk b{display:block;font:800 14px/1.3 Unbounded,sans-serif;margin-bottom:6px}
+.pk ul{margin:0 0 8px;padding-left:18px;font-size:14px;color:var(--mute);list-style:disc}.incl .pk li{margin:0 0 4px;padding:0;background:none;border-radius:0;display:list-item}
+.pk a{font-weight:600;font-size:14px}
+.pkn{display:block;font-size:14px;font-style:italic}
+@media(max-width:600px){.pk{grid-template-columns:minmax(0,1fr)}}
+.seg.meals{margin-top:12px}
+.tag.hotel{background:var(--accent);color:#fff}
+.mpick .tag,.malt .tag{display:inline-block;width:auto;vertical-align:middle;margin:4px 6px 0 0}
+.mealv{margin-top:18px;max-width:900px}
+.mpick{background:var(--tint);border-radius:18px;padding:18px 20px}
+.mpick b{display:inline-block;font:800 clamp(20px,2.4vw,26px)/1.15 Unbounded,sans-serif;margin-right:10px}
+.mpick p,.malt p{margin:8px 0}.mpick a,.malt a{font-weight:600;font-size:15px}
+.malts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.malt{border:1px solid var(--line);border-radius:14px;padding:14px 16px}.malt b{font-weight:700;margin-right:8px}.malt p{font-size:15px;color:var(--mute)}
+.allr{margin-top:36px;border-top:1px solid var(--line);padding-top:16px}.mealv .alth{margin-bottom:12px}
+.allr summary::before{content:'▸ ';margin-right:6px}.allr[open] summary::before{content:'▾ '}
+.allr summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.tl{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:10.5em 4.4em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:baseline}
+.tl .tt{font-weight:700;font-size:14px;line-height:1.35}
+.tl .tk{font-size:12px;font-weight:700;text-align:center;padding:2px 6px;border-radius:99px;background:var(--panel);color:var(--mute)}
+.tl .k-eat .tk,.tl li.k-eat .tk{background:light-dark(#fdecc8,#3a2c0e);color:light-dark(#7a4d00,#ffd27a)}
+.tl li.k-do .tk{background:var(--tint);color:var(--accent-ink)}
+.tl li.k-drive .tk,.tl li.k-fly .tk{background:light-dark(#e6ecf5,#1a2333);color:light-dark(#2d4a73,#a9c3ec)}
+.tl b{display:block;font-weight:700}.tl div span{color:var(--mute);font-size:15px}
+.lnk{border:0;background:none;padding:0;font-weight:600;color:var(--accent-ink);cursor:pointer;min-height:44px;text-decoration:underline}
+@media(max-width:600px){.tl li{grid-template-columns:minmax(0,1fr) auto}.tl li div{grid-column:1/-1}}
+.rl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:auto;padding-top:6px;font-weight:600;font-size:14px}
+.mpick .rl,.malt .rl{margin-top:8px}
+.tl .ql{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:14px;font-weight:600}
+.tl div span.ql{color:inherit}
+.card.onplan{background:light-dark(#e4f3e7,#12281a);border:2px solid #2f7a4e}
+.card.onplan .vg,.card.onplan .tag{background:var(--bg)}
+.plantag{margin:0;font-size:14px;font-weight:800;color:light-dark(#1d5435,#9bd8b2)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding-block:24px}
+@media(max-width:820px){.day,.hotel,.ov{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.brand{display:none}.tabs{margin-left:0;gap:4px}.top .wrap{padding-inline:10px}.tab{font-size:13px;padding:8px 9px}.seg button{font-size:14px;padding:8px 9px}.stops{grid-template-columns:minmax(0,1fr);margin-top:12px}.fact{grid-template-columns:minmax(0,1fr);gap:2px}.row{grid-template-columns:4.6em minmax(0,1fr) auto}.cards{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.fade{animation:f .35s ease both}@keyframes f{from{opacity:0;transform:translateY(6px)}}.steam{animation:st 4s ease-in-out infinite}@keyframes st{50%{opacity:.35;transform:translateY(-6px)}}}
+</style>
+</head>
+<body data-place="coast">
+<header class="top"><div class="wrap"><span class="brand">Costa Rica</span><nav class="tabs" id="tabs" aria-label="Places"></nav></div></header>
+<main id="app"></main>
+<footer><div class="wrap">Costa Rica, December 16–25, 2026. Built from the family trip-planning sheet; prices and hours are approximate, so check before you go.</div></footer>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gm=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const JW='https://www.marriott.com/en-us/hotels/lircj-jw-marriott-costa-elena-resort-and-spa-all-inclusive/dining/';
+
+const places=[
+{id:'costa-elena',theme:'coast',name:'Costa Elena',dates:'Dec 16–20',color:'#0a8ea0',
+ hotel:{name:'JW Marriott Costa Elena Resort & Spa',kind:'All-inclusive resort',nights:'Dec 17–21',count:'4 nights',in:'3 PM',out:'12 PM',address:'Playa El Jobo, La Cruz, Guanacaste',phone:'+506 2690-2400',site:'https://www.marriott.com/LIRCJ',map:gm('JW Marriott Costa Elena Resort Playa El Jobo'),
+  notes:['About 1.5 hours north of Liberia airport (LIR), near La Cruz.','All meals are included. The 9 places to eat that work for vegetarians are listed under Restaurants.','Email the resort before arrival: 11 vegetarians, and ask what vegetarian and Indian-style options they can do.']},
+ eatIntro:'All included, and all easy for vegetarians. Email the resort before arrival that all 11 of you are vegetarian, and book the sit-down dinners ahead. The vegetarian percentages are rough estimates.'},
+{id:'monteverde',theme:'forest',name:'Monteverde',dates:'Dec 21–22',color:'#2f7a4e',
+ hotel:{name:'Villas Refugio Verde',kind:'Airbnb villa',nights:'Dec 21–23',count:'2 nights',in:'After 3 PM',out:'By 10 AM',address:'Calle Los Camachos, Monteverde',host:'Elvis',phone:'+506 8339 1255',map:gm('Calle Los Camachos Monteverde Costa Rica'),
+  notes:['Self check-in with a lockbox.','Booked for 6 adults and 5 kids.','Roughly 4+ hours from the JW Marriott. Arrive before dark: sunset is around 5:30 PM.']},
+ eatIntro:'Every place here has a separate vegetarian menu, a plant-based menu, or clearly labeled vegetarian dishes. None are fully vegetarian kitchens; the percentages are rough estimates from menus and reviews. Most are in Santa Elena, the small town at the center of Monteverde. Call ahead for a table of 11.'},
+{id:'la-fortuna',theme:'volcano',name:'La Fortuna',dates:'Dec 23–25',color:'#d4572a',
+ hotel:{name:'Mayoli Hill Family Villa',kind:'Airbnb villa',nights:'Dec 23–25',count:'2 nights',in:'After 3 PM',out:'11 AM',address:'La Fortuna, Alajuela',host:'Oscar Andres',phone:'+506 6099 4404',map:gm('Mayoli Hill Family Villa La Fortuna'),
+  notes:['Self check-in with a key safe.','Booked for 6 adults and 5 kids (sleeps up to 12).','On Dec 25, leave by about 9 AM for the 2.5–3 hour drive to Liberia airport.']},
+ eatIntro:'Every place here is mostly plant-based or has clearly labeled vegetarian dishes. None are fully vegetarian kitchens; the percentages are rough estimates from menus and reviews. Restaurant hours may change on Dec 24–25, so confirm Christmas Eve dinner by phone.'}];
+
+const days=[
+{d:16,w:'Wed',wear:'Comfortable layers for the plane. Pack a change of warm-weather clothes in your carry-on.',p:'costa-elena',t:'Red-eye out of SFO',sleep:'On the plane',fly:'UA 505 · SFO 11:59 PM → IAH 5:50 AM (+1)',go:'Home → SFO. Be at the airport by about 9:30 PM.'},
+{d:17,w:'Thu',wear:'Light, warm-weather clothes, sunglasses and sunscreen. Guanacaste is hot and dry.',p:'costa-elena',t:'Land in Liberia',sleep:'JW Marriott Costa Elena (check-in 3 PM)',fly:'UA 2009 · IAH 7:52 AM → LIR 11:24 AM',go:'Pick up the rental car at LIR, then drive about 1.5 hours north to the resort near La Cruz.',note:'About a 2-hour connection in Houston. Room service is an easy dinner after the red-eye.'},
+{d:18,w:'Fri',wear:'Swimsuits, cover-ups, sandals, a sun hat and plenty of sunscreen. For the sit-down dinners, ask the resort about dress codes.',p:'costa-elena',t:'Resort day',sleep:'JW Marriott Costa Elena',plan:'Stay at the resort: beach, pool and the Kids Club.',note:'Dinner ideas at the resort: Luciano (easiest vegetarian), Santos or Namuyaki. Book a day ahead for 11.'},
+{d:19,w:'Sat',wear:'Swimsuits, cover-ups, sandals, a sun hat and plenty of sunscreen. For the sit-down dinners, ask the resort about dress codes.',p:'costa-elena',t:'Resort day',sleep:'JW Marriott Costa Elena',plan:'Stay at the resort: beach, pool and the Kids Club.',note:'Dinner ideas at the resort: Luciano (easiest vegetarian), Santos or Namuyaki. Book a day ahead for 11.'},
+{d:20,w:'Sun',wear:'Swimsuits, cover-ups, sandals, a sun hat and plenty of sunscreen. For the sit-down dinners, ask the resort about dress codes.',p:'costa-elena',t:'Resort day',sleep:'JW Marriott Costa Elena',plan:'Last full day at the resort: beach, pool and the Kids Club. Pack tonight; checkout is 12 PM tomorrow.',note:'Dinner ideas at the resort: Luciano (easiest vegetarian), Santos or Namuyaki. Book a day ahead for 11.'},
+{d:21,w:'Mon',wear:'Wear swimsuits under your clothes for the waterfall, with water shoes and a towel. Keep a fleece and rain jacket in the car: Monteverde is much cooler and windier than the coast. For the night walk: long pants, closed shoes and a jacket.',p:'monteverde',t:'Waterfall swim, drive to Monteverde + night walk',plan:'9 AM: leave the resort. About 11 AM: swim at Llanos de Cortés. About 2:45 PM: lunch at Monteverde Brewing Company. Then check in, rest, and the guided night walk with Pasión Costa Rica at about 5:45–6 PM.',sleep:'Villas Refugio Verde (check-in after 3 PM)',go:'Check out and leave at 9 AM (checkout is 12 PM). The resort to the waterfall is roughly 2 hours (past Liberia, about 30 minutes before Bagaces), and the waterfall to Monteverde is roughly 2–2.5 more. Times are estimates.',note:'Llanos de Cortés: a 12 m (40 ft) waterfall with a warm pool and a sandy beach for swimming. A short, steep path leads down from the paid entrance (parking included). Swimming behind the falls is no longer allowed. Don’t leave valuables in the cars.',warn:'Check out and leave the JW by 9 AM. That leaves time to swim, have lunch, arrive before dark (sunset is around 5:30 PM) and rest before the night walk at about 5:45–6 PM.'},
+{d:22,w:'Tue',wear:'Layers: a fleece or sweater plus a rain jacket, long pants and closed shoes with good grip. Bridges and trails can be wet. Secure hats and loose items for the zipline.',p:'monteverde',t:'Treetopia + Don Juan tour (proposal)',sleep:'Villas Refugio Verde',plan:'Proposal: Treetopia Park at 9 AM (Explorer or Adventure package, to be confirmed with everyone), then the Don Juan coffee, chocolate and sugarcane tour in the afternoon (about 2 hours).',note:'Not booked yet. Explorer: tram, zipline and hanging bridges, about $129 per adult. Adventure: tram, zipline and a treetop challenge course, about $125–139 per adult. Both about 4 hours. Check the Don Juan tour times before booking. Don Juan private tour: $82 adult / $45 ages 7–12, plus tax.'},
+{d:23,w:'Wed',wear:'Layers for the cool Monteverde morning, then lighter clothes for warm, humid La Fortuna. Swimsuits and flip-flops for hot springs, plus a dry change of clothes.',p:'la-fortuna',t:'Move to La Fortuna + Baldi Hot Springs (proposal)',plan:'Proposal: drive to La Fortuna, check in, then an evening at Baldi Hot Springs from about 5 PM.',sleep:'Mayoli Hill Family Villa (check-in after 3 PM)',go:'Monteverde checkout by 10 AM. Drive to La Fortuna, about 3.5–4 hours. The road goes around Lake Arenal.'},
+{d:24,w:'Thu',wear:'Light, quick-dry clothes and a rain jacket. Showers are common. For the waterfall: swimwear and water shoes.',p:'la-fortuna',t:'Christmas Eve in La Fortuna',open:1,sleep:'Mayoli Hill Family Villa',warn:'Restaurant hours may change today. Confirm Christmas Eve dinner by phone.'},
+{d:25,w:'Fri',wear:'Comfortable travel clothes, with a warm jacket handy for landing in San Francisco at night in December.',p:'la-fortuna',t:'Fly home',sleep:'Home (land at SFO 10:28 PM)',fly:'UA 1516 · LIR 2:20 PM → IAH 6:04 PM<br>UA 1581 · IAH 7:55 PM → SFO 10:28 PM',go:'Leave the villa by about 9 AM (checkout is 11 AM). Drive about 2.5–3 hours to LIR and return the rental car.',warn:'Tight day: United needs bags checked 60+ minutes before departure, and it’s Christmas Day.'}];
+
+const acts=[
+{p:'costa-elena',n:'Resort beach + pool day',k:'Good',what:'Beachfront on Playa El Jobo, a large pool complex and a Kids Club at the resort.',time:'Flexible',cost:'Included',fit:[18,19,20],fitT:'Dec 18–20',note:'Good recovery day after the red-eye.',site:'https://www.marriott.com/LIRCJ',map:gm('JW Marriott Costa Elena Resort Playa El Jobo')},
+{p:'costa-elena',skip:'We decided against snorkeling, and a private boat for 11 starts around $260+ per adult.',n:'Snorkel and boat tour',k:'Good if they’re comfortable in the water',what:'Boat ride along Santa Elena Bay or Bahía Salinas with snorkel stops (starfish, pufferfish, reef fish), plus fruit and drinks onboard. Operators pick up near Playa El Jobo.',time:'~3–3.5 hrs',cost:'Private boats ~$260+ per adult listed; ask for a group-of-11 price',fit:[18,19,20],fitT:'Dec 18, 19 or 20',note:'Book a private boat for all 11.',site:'https://www.travelocity.com/things-to-do/private-sunset-snorkeling-boat-tour-at-dreams-las-mareas.a48914066.activity-details',map:gm('Playa El Jobo La Cruz Guanacaste')},
+{p:'costa-elena',skip:'A 1.5–2 hour drive each way. Tubing needs every kid to be 140 cm tall and can be cancelled by high December rivers, and you can zipline over the cloud forest in Monteverde instead (Dec 22).',n:'Hacienda Guachipelín adventure combo',k:'Tubing needs age 8+ and 140 cm (4′7″) tall, so measure the kids. Ziplining OK from age 4. High December river levels can cancel tubing.',what:'Zipline, river tubing, optional horseback riding and lunch, then volcanic hot springs and a mud bath at Rincón de la Vieja.',time:'Full day; ~1.5–2 hrs each way',cost:'Varies by package; transport included',fit:[18,19,20],fitT:'Dec 18, 19 or 20',note:'Big kid hit.',site:'https://guachipelin.com',map:gm('Hacienda Guachipelin Liberia Costa Rica')},
+{p:'costa-elena',skip:'Half a day plus the drive, and the La Fortuna hot springs (Dec 23) are a better fit: Baldi has big slides for the kids.',n:'Rincón de la Vieja hot springs + mud bath',k:'Good',what:'Río Negro hot springs and a volcanic mud bath, with no adrenaline.',time:'Half day plus the drive',cost:'~$45 per adult',fit:[18,19,20],fitT:'Dec 18, 19 or 20',note:'Gentler option if not everyone wants to zipline.',site:'https://www.travelocity.com/things-to-do/rincon-de-la-vieja-national-park-natural-volcanic-spa.a4758504.activity-details',map:gm('Rio Negro Hot Springs Guachipelin')},
+{p:'costa-elena',skip:'The closest outing, but still a drive. We’ll see plenty of wildlife in Monteverde and La Fortuna (sloths, frogs on the night walk). Keep it in mind only if anyone gets restless.',n:'Santa Rosa National Park',k:'Good',what:'Dry tropical forest near the resort, with howler monkeys and remote beaches.',time:'Half day',cost:'Park fee; guide optional',fit:[18,19,20],fitT:'Dec 18, 19 or 20',note:'Closest nature outing to the resort.',site:'https://www.visitcostarica.com/sites/default/files/2024-10/INGLES%20LA%20CRUZ.pdf',map:gm('Santa Rosa National Park Costa Rica')},
+{p:'monteverde',plan:1,n:'Treetopia Park: bridges, tram + Sky Trek zipline',k:'Good; kid rate ages 5–17. Kids ride the same zipline as adults; Sky Trek is platform-to-platform with minimal walking.',what:'Sky Walk hanging bridges (including a glass bridge), a tram ride over the canopy, and the Sky Trek zipline: 7 cables, about 1.9 miles in total, the longest about 750 m. Formerly called Sky Adventures Monteverde.',time:'Half day',cost:'Explorer package (tram + zipline + bridges) about $129 per adult; Adventure package about $125–139 per adult. Plus 13% tax; ask for kid prices.',fit:[22],fitT:'Dec 22 · proposed',note:'Proposed for 9 AM on Dec 22. The tram helps anyone who would rather not walk.',site:'https://treetopiapark.com/',map:gm('Treetopia Park Monteverde')},
+{p:'monteverde',plan:1,n:'Llanos de Cortés waterfall swim',k:'Good; a warm, calm pool with a sandy beach. The path down is short but steep.',what:'A 12 m (40 ft) waterfall near Bagaces, right off the highway on the way to Monteverde. Swim in the pool at the base and relax on the sandy beach.',time:'About 1–1.5 hrs',cost:'Small entrance fee; parking included',fit:[21],fitT:'Dec 21, on the drive · the plan',note:'Bring swimsuits, towels, water shoes and snacks. Don’t leave valuables in the cars.',map:gm('Catarata Llanos de Cortes Bagaces')},
+{p:'monteverde',plan:1,n:'Guided night walk with Pasión Costa Rica',k:'Great fit; kids and adults both enjoy night walks.',what:'A 2-hour flashlight walk with a Pasión Costa Rica naturalist guide to spot frogs, sloths, insects and other night animals. They pick the trail (for example the Wildlife Refuge or Curi-Cancha) and tell you closer to the date.',time:'~2 hrs, starts ~5:45–6 PM',cost:'Shared night walk from about $65 per person; the private walk is listed from $140 per adult, cheaper per person for bigger groups',fit:[21],fitT:'Dec 21, evening · the plan',note:'Book a private group for all 11 with Pasión Costa Rica. Wear long pants, closed shoes and a jacket.',site:'https://www.expedia.com/things-to-do/monteverde-private-night-walk-with-wildlife-encounters.a49344692.activity-details'},
+{p:'monteverde',n:'Curi-Cancha Reserve guided walk',k:'OK; 2.5–3 hrs on foot',what:'A quieter cloud forest reserve that caps visitors at 50 at a time. Birds and mammals.',time:'~2.5–3 hrs, 7:30 AM',cost:'Entry $20 adult, $12 ages 5–20, free under 5; guide ~$40 pp',fit:[22],fitT:'Dec 22',note:'Less crowded than the main reserve.',site:'https://www.twoweeksincostarica.com/product/curi-cancha-reserve-group-tour/',map:gm('Curi Cancha Reserve Monteverde')},
+{p:'monteverde',n:'Monteverde Cloud Forest Reserve',k:'OK; a long walk for younger ones',what:'The original reserve, with a big trail network.',time:'~3–4 hrs',cost:'Entry $25 adult; guided with transport ~$68 adult / $61 kids 6–12',fit:[22],fitT:'Dec 22',note:'Reserve tickets online ahead; it’s peak season.',map:gm('Monteverde Cloud Forest Biological Reserve')},
+{p:'monteverde',n:'Monteverde Butterfly Gardens',k:'Great fit; youth rate ages 7–18.',what:'A guided tour of butterfly enclosures and insect exhibits, between Santa Elena and the Cloud Forest Reserve.',time:'~1–1.5 hrs',cost:'$20 adult / $12 ages 7–18',fit:[21,22],fitT:'Dec 21 or 22',note:'Easy, covered, and good in the rain.',site:'http://www.monteverdebutterflygardens.com/',map:gm('Monteverde Butterfly Gardens')},
+{p:'monteverde',n:'The Bat Jungle',k:'Good; kids find it fascinating.',what:'A guided exhibit with live bats in a simulated rainforest, near the Butterfly Gardens.',time:'~1 hr',cost:'From about $19',fit:[21,22],fitT:'Dec 21 or 22',note:'Indoors, so a good rainy-day option.',map:gm('The Bat Jungle Monteverde')},
+{p:'monteverde',n:'Ranario Frog Pond',k:'Great fit',what:'Glass terrariums with many frog species, including poison dart frogs and the red-eyed tree frog.',time:'~1–2 hrs',cost:'Check at the entrance',fit:[21,22],fitT:'Dec 21 or 22',note:'Close to Santa Elena and easy with kids.',map:gm('Ranario Monteverde Frog Pond')},
+{p:'monteverde',n:'Hummingbird Gallery',k:'Great fit',what:'Dozens of hummingbirds at feeders right around you, next to the Cloud Forest Reserve entrance, with a café.',time:'~30 min',cost:'Free',fit:[21,22],fitT:'Dec 21 or 22',note:'An easy add-on if you go to the reserve.',map:gm('Hummingbird Gallery Monteverde')},
+{p:'monteverde',plan:1,n:'Don Juan coffee, chocolate and sugarcane tour',k:'Good; kid rate ages 7–12',what:'A hands-on farm tour with tastings.',time:'~2 hrs',cost:'Private: $82 adult / $45 ages 7–12, under 7 free, plus tax',fit:[22],fitT:'Dec 22 · proposed',note:'Proposed for the afternoon of Dec 22, after Treetopia. Also a good rainy-day option.',site:'https://www.twoweeksincostarica.com/product/private-don-juan-coffee-tour-monteverde/',map:gm('Don Juan Coffee Tour Monteverde')},
+{p:'la-fortuna',plan:1,n:'Baldi Hot Springs',k:'Baldi has a kids’ play area and big slides (120 cm minimum height). Kid rate ages 6–10.',what:'Baldi: kids’ area and slides. Paradise: best value. EcoTermales: quieter. Tabacón: the most famous.',time:'3–5 hrs',cost:'Baldi ~$40+; Paradise ~$47; EcoTermales $49 adult / $29 child; Tabacón ~$115 adult',fit:[23],fitT:'Dec 23 evening · proposed',note:'Proposed for the evening of Dec 23. Book now; passes sell out around Christmas. Baldi fits kids best: the big slides need riders to be 120 cm (3 ft 11 in) tall.',site:'https://www.twoweeksincostarica.com/baldi-hot-springs/',map:gm('Baldi Hot Springs La Fortuna')},
+{p:'la-fortuna',n:'Místico Hanging Bridges',k:'Good',what:'Rainforest bridges with volcano views.',time:'~2–3 hrs',cost:'$32 self-guided; $48 guided',fit:[24],fitT:'Dec 24 morning · suggested',note:'Suggested for the morning of Dec 24. Book the guided walk ($48) for the best wildlife spotting.',site:'https://www.expedia.com/things-to-do/la-fortuna-mistico-arenal-hanging-bridges-admission-ticket.a47251053.activity-details',map:gm('Mistico Arenal Hanging Bridges Park')},
+{p:'la-fortuna',n:'La Fortuna Waterfall',k:'OK; steep stairs back up',what:'Steep stairs down to a big waterfall and swimming pool.',time:'~2 hrs',cost:'~$18 adult',fit:[24],fitT:'Dec 24',note:'Bring swimwear and water shoes. The climb back up is tiring.',site:'https://worldadventurists.com/la-fortuna-waterfall-costa-rica/',map:gm('La Fortuna Waterfall')},
+{p:'la-fortuna',n:'Arenal City Pass',k:'Good',what:'One ticket for the Místico bridges, the waterfall and the Arenal 1968 lava trail.',time:'Full day',cost:'From ~$95',fit:[24],fitT:'Dec 24',note:'Covers the big three in one day.',site:'https://www.aaa.com/tripcanvas/thing-to-do/arenal-city-pass%C2%AE-volcano%2C-waterfall%2C-bridges-%28selfguide%29-113328P37',map:gm('Arenal 1968 Volcano View and Lava Trails')},
+{p:'la-fortuna',n:'Chocolate tour',k:'Great fit',what:'A bean-to-bar demo with tastings (Rainforest Chocolate or Don Juan).',time:'~1.5–2 hrs',cost:'~$32–45 pp',fit:[24],fitT:'Dec 24 afternoon · suggested',note:'Suggested for the afternoon of Dec 24.',site:'https://www.expedia.com/things-to-do/rainforest-chocolate-tour-from-la-fortuna.a561912.activity-details',map:gm('Rainforest Chocolate Tour La Fortuna')},
+{p:'la-fortuna',n:'Sloth and wildlife walk',k:'Good',what:'A guided walk focused on spotting sloths.',time:'~2 hrs',cost:'Check with the operator',fit:[24],fitT:'Dec 24',note:'Morning or late afternoon is best.',site:'https://mytanfeet.com/costa-rica-travel-tips/things-to-do-in-la-fortuna-with-kids/',map:gm('sloth tour La Fortuna')}];
+
+const eats=[
+{p:'costa-elena',n:'Leal',vg:'req',c:'Signature tasting menu',hrs:'2:00–9:30 PM',what:'The flagship: a 7-course tasting menu built around Costa Rica’s provinces, cooked over fire. You can roast your own coffee.',veg:'Ask in advance for a vegetarian tasting menu for all 11.',book:'Yes, book before arrival.',best:'Dinner',fit:[17,18,19,20]},
+{p:'costa-elena',n:'Luciano',vg:'half',c:'Italian',hrs:'5:30–9:30 PM',what:'Upscale Italian with Costa Rican touches.',veg:'Usually the easiest vegetarian dinner.',book:'Yes, for a group of 11.',best:'Dinner',fit:[17,18,19,20]},
+{p:'costa-elena',n:'Santos',vg:'half',c:'Mexican',hrs:'5:30–9:30 PM',what:'Mexican food with house-made corn (nixtamal).',veg:'Beans, corn and cheese dishes; a good fit.',book:'Yes, for a group of 11.',best:'Dinner',fit:[17,18,19,20]},
+{p:'costa-elena',n:'Namuyaki',vg:'some',c:'Asian / teppanyaki',hrs:'5:30–9:30 PM',what:'Chef-led teppanyaki grill tables.',veg:'Grilled vegetables, tofu and rice are typical; confirm.',book:'Yes; 11 may need two tables.',best:'Dinner',fit:[17,18,19,20]},
+{p:'costa-elena',n:'Casado',vg:'req',c:'Costa Rican',hrs:'12:30–4:30 PM; 5:30–9:30 PM',what:'Wood-fire cooking, contemporary Costa Rican.',veg:'Ask for vegetarian casados (rice, beans, plantain).',book:'Dinner for 11: book a day ahead.',best:'Lunch or dinner',fit:[17,18,19,20]},
+{p:'costa-elena',n:'Mercado Central',vg:'half',c:'Market-style buffet',hrs:'7–11 AM; 12:30–3 PM; 5:30–9:30 PM',what:'The main breakfast spot, modeled on Costa Rican markets.',veg:'Lots of choice; easiest with kids.',book:'No booking needed.',best:'Breakfast',fit:[17,18,19,20]},
+{p:'costa-elena',n:'Green Dome',vg:'some',c:'Comfort food',hrs:'12:00–6:00 PM',what:'Elevated classic comfort food.',veg:'A kid-friendly lunch.',book:'No booking needed.',best:'Lunch',fit:[17,18,19,20]},
+{p:'costa-elena',n:'JW Market',vg:'some',c:'Grab-and-go',hrs:'24/7',what:'Coffee, drinks and fresh daily snacks.',veg:'Snacks for the kids.',book:'No booking needed.',best:'Snacks',fit:[]},
+{p:'costa-elena',n:'In-Room Dining',vg:'some',c:'Room service',hrs:'24/7',what:'Room service.',veg:'An easy fallback after the red-eye on Dec 17.',book:'No booking needed.',best:'Any time',fit:[17]},
+{p:'monteverde',n:'Delhi Indian Restaurant',vg:'half',c:'Indian · Santa Elena',price:'$$',what:'An Indian menu with vegetarian dishes: samosas, bhaji, aloo gobi.',book:'Call ahead for a table of 11.',best:'Dinner',fit:[21,22],site:'https://www.happycow.net/reviews/delhi-indian-food-monteverde-440642',map:gm('Delhi Indian Restaurant Monteverde')},
+{p:'monteverde',n:'Café Orquídeas',vg:'menu',c:'At the Senda Hotel',price:'$$',what:'Separate vegetarian and vegan menus.',book:'Reserve; a nicer sit-down.',best:'Breakfast, lunch or early dinner',fit:[21,22],map:gm('Cafe Orquideas Senda Monteverde')},
+{p:'monteverde',n:'El Jardín',vg:'menu',c:'At the Monteverde Lodge',price:'$$$',what:'A completely separate vegetarian and vegan menu, in a garden setting.',book:'Reserve.',best:'Dinner',fit:[21,22],site:'https://happycow.net/reviews/el-jardin-monteverde-268396',map:gm('El Jardin Monteverde Lodge restaurant')},
+{p:'monteverde',n:'Pizzería Tramonti',vg:'half',c:'Italian',price:'$$',what:'Italian pizza and pasta; easy for kids.',book:'A good fallback for a big group.',best:'Dinner',fit:[21,22],site:'http://www.tramonticr.com/',map:gm('Pizzeria Tramonti Monteverde')},
+{p:'monteverde',n:'Taco Taco',vg:'menu',c:'Tacos · Santa Elena',price:'$$',what:'Vegetarian tacos; the fried avocado is a favorite.',book:'Casual, walk-in.',best:'Lunch',fit:[21,22],site:'https://www.happycow.net/reviews/taco-taco-monteverde-187301',map:gm('Taco Taco Monteverde')},
+{p:'monteverde',n:'The Jungle',vg:'half',c:'Thai, Indian, Japanese · Santa Elena',price:'$$',what:'Restaurant and cocktail bar in the center of Santa Elena, open 7 AM to 9:30 PM. Vegetarian dishes aren’t labeled on the online menu, so ask when you call.',book:'Call ahead for 11: +506 8565 3434.',best:'Breakfast or dinner',fit:[21,22],site:'https://thejunglecr.com/',map:gm('The Jungle Monteverde Santa Elena')},
+{p:'monteverde',n:'Tree House Restaurant',vg:'some',c:'Built around a huge fig tree · Santa Elena',price:'$$',what:'Downtown Santa Elena, in front of the Catholic church. Open 11:30 AM to 10 PM, with live music from 7 PM. The online menu clearly marks only one vegetarian dish (a vegetarian pizza), so ask about other options when you book.',book:'Reserve for 11: call or WhatsApp +506 2645-5751, or email reservaciones@treehouse.cr.',best:'Dinner',fit:[21,22],site:'https://treehouse.cr/',map:gm('Tree House Restaurant Santa Elena Monteverde')},
+{p:'monteverde',n:'Monteverde Brewing Company',vg:'some',c:'Brewery and pub food · Santa Elena',price:'$$',what:'Craft brewery with burgers, salads and sandwiches. Vegetarian choices include hummus with pita, edamame and fresh yucca and sweet potato chips; most mains have meat, so ask about vegetarian options.',book:'Call ahead for a table of 11.',best:'Lunch',fit:[21,22],site:'https://www.monteverdebrewingco.com/',map:gm('Monteverde Brewing Company Santa Elena')},
+{p:'la-fortuna',n:'Organico Fortuna',vg:'most',c:'Organic · downtown',price:'$',what:'A whole page of plant-based dishes.',book:'Casual.',best:'Breakfast, lunch or dinner',fit:[23,24],site:'https://happycow.net/reviews/organico-fortuna-la-fortuna-61847',map:gm('Organico Fortuna La Fortuna')},
+{p:'la-fortuna',n:'Sunny’s Indian Restaurant',vg:'half',c:'Home-style Indian',price:'$$',what:'Dal masala, eggplant-potato curry, roti.',book:'Call ahead for 11 and confirm Christmas Eve hours.',best:'Dinner',fit:[23,24],site:'https://www.happycow.net/reviews/sunnys-indian-restaurant-la-fortuna-250965',map:gm("Sunny's Indian Restaurant La Fortuna")},
+{p:'la-fortuna',n:'India Curry House',vg:'menu',c:'Indian',price:'$$',what:'A separate vegan menu and generous portions.',book:'Reviews say the kitchen can be slow; pre-order for 11.',best:'Dinner',fit:[23,24],site:'https://www.happycow.net/reviews/india-curry-house-la-fortuna-233603',map:gm('India Curry House La Fortuna')},
+{p:'la-fortuna',n:'Essence Arenal',vg:'most',c:'Middle Eastern',price:'$$',what:'Falafel, pita and salads; vegetarian and vegan friendly.',book:'Good before a tour.',best:'Breakfast or lunch',fit:[23,24],map:gm('Essence Arenal restaurant La Fortuna')}];
+
+
+/* ---------- meals by day ---------- */
+const X={ok:{n:'The Open Kitchen',p:'monteverde',site:'https://theopenkitchen.net/',vg:'half',why:'All-day breakfast from 7 AM, with vegetarian and vegan dishes clearly marked: Green Goddess bowl, açaí bowls, fruit.',menu:'https://theopenkitchen.net/menu/'},
+ boca:{n:'Boca2 Café',p:'monteverde',vg:'half',why:'Pancakes, French toast, veggie quesadillas and gallo pinto; many dishes can be made vegan.',hc:'https://www.happycow.net/reviews/boca2-monteverde-184457'},
+ cmv:{n:'Café Monteverde',p:'monteverde',vg:'half',why:'Coffee shop in Santa Elena with plant milks and lots of vegetarian and vegan pastries. Quick and easy.',hc:'https://www.happycow.net/reviews/cafe-monteverde-coffee-shop-244416'},
+ stella:{n:'Stella’s Bakery',p:'monteverde',vg:'half',why:'A Monteverde institution since 1992, on the road to the Cloud Forest Reserve. Opens 6:30 AM, with plenty of vegetarian options: pancakes, smoothie bowls, quiche and fresh pastries. Kids like it, and birds visit the garden.',hc:'https://happycow.net/reviews/stellas-bakery-monteverde-147699'},
+ arab:{n:'Arabigos Coffee House',p:'la-fortuna',vg:'half',why:'Vegan breakfast with tofu scramble and avocado cream; opens 8 AM.',hc:'https://happycow.net/reviews/arabigos-coffee-house-la-fortuna-236050'},
+ villa:{n:'Breakfast at the villa',vg:'menu',why:'Pick up groceries on Dec 24 so everyone can eat quickly before the 9 AM departure.'},
+ home:{n:'At home',vg:'menu',why:'Eat before heading to SFO.'},
+ plane:{n:'On the plane or at Houston airport',vg:'',why:'About 2 hours between flights in Houston.'},
+ road:{n:'Picnic at the waterfall',vg:'',why:'Pack a picnic from the resort or the JW Market and eat at Llanos de Cortés instead of lunch in Monteverde.'},
+ road23:{n:'On the road or after arriving',vg:'',why:'The drive is about 3.5–4 hours. A late lunch in town works well before check-in at 3 PM.'},
+ lir:{n:'Liberia airport or on the road',vg:'',why:'Grab something before the 2:20 PM flight.'},
+ iah:{n:'Houston airport',vg:'',why:'About 1 hour 51 minutes between flights.'},
+ baldi:{n:'At Baldi Hot Springs',vg:'some',why:'If your pass includes dinner; check the vegetarian options when you book.'}};
+const E=n=>{const e=eats.find(x=>x.n===n);return e?{n:e.n,p:e.p,vg:e.vg,why:e.what+(e.hrs?' '+e.hrs+'.':''),site:e.site,map:e.map}:{n}};
+const meals={
+16:{note:'Travel day.',b:{pick:X.home},l:{pick:X.home},d:{pick:X.home}},
+17:{note:'Every meal is at the hotel and included.',b:{pick:X.plane},l:{pick:E('Green Dome'),also:[E('Mercado Central')]},d:{pick:E('In-Room Dining'),also:[E('Mercado Central')]}},
+18:{note:'Every meal is at the hotel and included.',b:{pick:E('Mercado Central')},l:{pick:E('Green Dome'),also:[E('Casado')]},d:{pick:E('Luciano'),also:[E('Santos'),E('Namuyaki')]}},
+19:{note:'Every meal is at the hotel and included.',b:{pick:E('Mercado Central')},l:{pick:E('Casado'),also:[E('Green Dome')]},d:{pick:E('Santos'),also:[E('Luciano'),E('Namuyaki')]}},
+20:{note:'Every meal is at the hotel and included.',b:{pick:E('Mercado Central')},l:{pick:E('Green Dome'),also:[E('Mercado Central')]},d:{pick:E('Leal'),also:[E('Luciano'),E('Namuyaki')]}},
+21:{b:{pick:E('Mercado Central'),also:[],where:'At the resort, before leaving at 9 AM.'},l:{pick:{...E('Monteverde Brewing Company'),chosen:1},also:[X.road],where:'Lunch around 2:45 PM, when you arrive in Monteverde. Have snacks at the waterfall to tide everyone over.'},d:{pick:{...E('The Jungle'),chosen:1},also:[E('Pizzería Tramonti'),E('Delhi Indian Restaurant'),E('Taco Taco')],where:'After the night walk, so book for about 8 PM. The Jungle is open until 9:30 PM.'}},
+22:{b:{pick:{...X.ok,chosen:1},also:[E('Café Orquídeas'),X.boca,X.cmv],where:'Eat early: Treetopia starts at 9 AM.'},l:{pick:E('Taco Taco'),also:[E('Delhi Indian Restaurant'),X.boca]},d:{pick:{...E('Tree House Restaurant'),chosen:1},also:[E('El Jardín'),E('Delhi Indian Restaurant'),E('Pizzería Tramonti')],where:'Live music starts at 7 PM. Ask about vegetarian dishes when you reserve for 11.'}},
+23:{b:{pick:{...X.stella,chosen:1},also:[E('Café Orquídeas'),X.boca,X.cmv],where:'In Monteverde, before the 10 AM checkout. Stella’s opens at 6:30 AM. Call ahead for 11: +506 2645-5560.'},l:{pick:X.road23,also:[E('Organico Fortuna'),E('Essence Arenal')]},d:{pick:X.baldi,also:[E('Sunny’s Indian Restaurant'),E('India Curry House')]}},
+24:{b:{pick:X.arab,also:[E('Organico Fortuna'),E('Essence Arenal')],where:'You leave at 9:30 AM.'},l:{pick:E('Organico Fortuna'),also:[E('Essence Arenal')]},d:{pick:E('Sunny’s Indian Restaurant'),also:[E('India Curry House'),E('Organico Fortuna')],where:'Christmas Eve: call ahead to confirm they’re open and reserve for 11.'}},
+25:{b:{pick:X.villa,also:[]},l:{pick:X.lir},d:{pick:X.iah}}};
+
+const TOWN={'costa-elena':'Guanacaste, Costa Rica','monteverde':'Monteverde, Costa Rica','la-fortuna':'La Fortuna, Costa Rica'};
+function rlinks(e){
+ if(!e.p) return '';
+ const enc=encodeURIComponent,full=(e.p==='costa-elena'?e.n+' JW Marriott Costa Elena':e.n)+' '+TOWN[e.p];
+ const own=e.site&&!/happycow|expedia|travelocity|rezdy/.test(e.site)?e.site:(e.p==='costa-elena'?JW:null);
+ const hc=e.hc||(e.site&&/happycow/.test(e.site)?e.site:null);
+ const L=[own&&['Website',own],e.menu&&['Menu',e.menu],['Google Maps',e.map||gm(full)],['Google reviews','https://www.google.com/search?q='+enc(full+' reviews')],['Yelp','https://www.yelp.com/search?find_desc='+enc(e.p==='costa-elena'?'JW Marriott Costa Elena':e.n)+'&find_loc='+enc(TOWN[e.p])],['Tripadvisor','https://www.tripadvisor.com/Search?q='+enc(full)],hc&&['HappyCow',hc]].filter(Boolean);
+ return `<div class="rl">${L.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</div>`;
+}
+
+function qlinks(title){
+ const enc=encodeURIComponent,A=n=>acts.find(a=>a.n.startsWith(n)),out=[];
+ const add=(site,map,rev)=>{if(site)out.push(['Website',site]);if(map)out.push(['Map',map]);if(rev)out.push(['Reviews',rev])};
+ const eat=eats.filter(e=>e.p&&title.includes(e.n.replace(/ Restaurant$/,'').replace(/’s Indian.*/,'')))[0];
+ const xs=[X.ok,X.arab,X.stella].find(x=>title.includes(x.n));
+ const r=e=>'https://www.google.com/search?q='+enc((e.p==='costa-elena'?e.n+' JW Marriott Costa Elena':e.n)+' '+TOWN[e.p]+' reviews');
+ if(eat){const own=eat.site&&!/happycow|expedia/.test(eat.site)?eat.site:(eat.p==='costa-elena'?JW:null);add(own,eat.map||gm(eat.n+' '+TOWN[eat.p]),r(eat))}
+ else if(xs){add(xs.site,gm(xs.n+' '+TOWN[xs.p]),r(xs))}
+ else{
+  const H=[[/JW Marriott/,places[0].hotel],[/Villas Refugio Verde/,places[1].hotel],[/Mayoli Hill/,places[2].hotel]].find(([re])=>re.test(title));
+  const K=[[/Llanos de Cort/,'Llanos'],[/Treetopia/,'Treetopia'],[/Don Juan/,'Don Juan'],[/Baldi/,'Baldi'],[/Místico/,'Místico'],[/Chocolate tour/,'Chocolate tour'],[/night walk/i,'Guided night walk']].find(([re])=>re.test(title));
+  if(H) add(H[1].site,H[1].map,null);
+  else if(K){const a=A(K[1]);if(a)add(a.site,a.map,'https://www.google.com/search?q='+enc(a.n.split(':')[0]+' Costa Rica reviews'))}
+  else if(/SFO/.test(title)) add(null,gm('San Francisco International Airport'),null);
+  else if(/Liberia|LIR/.test(title)) add(null,gm('Daniel Oduber Quiros International Airport Liberia'),null);
+ }
+ const dir=(o,d)=>'https://www.google.com/maps/dir/?api=1&origin='+enc(o)+'&destination='+enc(d)+'&travelmode=driving';
+ if(!out.length){
+  if(/^UA \d+/.test(title)){out.push(['Flight status','https://www.united.com/en/us/flightstatus']);}
+  else if(/Houston/.test(title)) out.push(['Map',gm('George Bush Intercontinental Airport Houston')]);
+  else if(/rental car/.test(title)) out.push(['Airport map',gm('Daniel Oduber Quiros International Airport Liberia')],['Directions',dir('Daniel Oduber Quiros International Airport','JW Marriott Costa Elena Playa El Jobo')]);
+  else if(/^Drive to Monteverde/.test(title)) out.push(['Directions',dir('Catarata Llanos de Cortes Bagaces','Santa Elena Monteverde Costa Rica')]);
+  else if(/^Drive to La Fortuna/.test(title)) out.push(['Directions',dir('Calle Los Camachos Monteverde','La Fortuna Costa Rica')]);
+  else if(/beach|pool/i.test(title)) out.push(['Resort activities','https://www.marriott.com/en-us/hotels/lircj-jw-marriott-costa-elena-resort-all-inclusive/experiences']);
+  else if(/villa|Leave the villa|Rest and pack/i.test(title)){const h=/Leave the villa|Rest and pack|Breakfast at the villa/.test(title)&&!/Back to/.test(title)?places[2].hotel:places[1].hotel;out.push(['Map',h.map])}
+ }
+ if(/^Drive to Llanos/.test(title)) out.push(['Directions',dir('JW Marriott Costa Elena Playa El Jobo','Catarata Llanos de Cortes Bagaces')]);
+ if(/^Leave the villa, drive to Liberia/.test(title)) out.push(['Directions',dir('La Fortuna Costa Rica','Daniel Oduber Quiros International Airport')]);
+ return out.length?`<span class="ql">${out.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</span>`:'';
+}
+const mealCard=(e,big)=>{const v=VG[e.vg];return `<div class="${big?'mpick':'malt'}">${big?`<p class="kicker" style="margin:0 0 4px">Our pick</p>`:''}<b>${esc(e.n)}</b>${e.p==='costa-elena'?'<span class="tag hotel">At the hotel · included</span>':''}${v?`<span class="tag a">${v[1]}</span>`:''}${e.why?`<p>${esc(e.why)}</p>`:''}${rlinks(e)}</div>`};
+
+
+/* ---------- hour-by-hour schedule ---------- */
+const sched={
+16:[['~9:30 PM','drive','Be at SFO','Drive from home; check in for United.'],['11:59 PM','fly','UA 505 to Houston','Lands 5:50 AM. Flight about 3 h 51 m.']],
+17:[['5:50 AM','fly','Land in Houston','About 2 hours between flights. Breakfast at the airport.'],['7:52 AM','fly','UA 2009 to Liberia','Lands 11:24 AM. Flight about 3 h 32 m.'],['~12:00 PM','drive','Pick up the rental car, drive to the resort','About 1.5 hours north to Playa El Jobo.'],['~1:30 PM','eat','Lunch at Green Dome','At the hotel · included. Open 12–6 PM.'],['3:00 PM','stay','Check in at the JW Marriott','Rest after the red-eye: pool or nap.'],['Evening','eat','Dinner: room service or Mercado Central','At the hotel · included.']],
+18:[['7–11 AM','eat','Breakfast at Mercado Central','At the hotel · included.'],['Morning','do','Beach and pool','Kids Club for ages 3–12.'],['~12:30 PM','eat','Lunch at Green Dome or Casado','At the hotel · included.'],['Afternoon','do','Pool, beach or resort activities','Ask the resort for the daily activity schedule.'],['~6:30 PM','eat','Dinner at Luciano','At the hotel · included. Book a day ahead for 11.']],
+19:[['7–11 AM','eat','Breakfast at Mercado Central','At the hotel · included.'],['Morning','do','Beach and pool',''],['~12:30 PM','eat','Lunch at Casado or Green Dome','At the hotel · included.'],['Afternoon','do','Pool, beach or resort activities',''],['~6:30 PM','eat','Dinner at Santos','At the hotel · included. Book a day ahead for 11.']],
+20:[['7–11 AM','eat','Breakfast at Mercado Central','At the hotel · included.'],['Morning','do','Beach and pool','Last full day at the resort.'],['~12:30 PM','eat','Lunch at Green Dome','At the hotel · included.'],['Afternoon','rest','Pool, then pack','You check out and leave at 9 AM tomorrow.'],['~6:30 PM','eat','Dinner at Leal','At the hotel · included. Ask ahead for a vegetarian tasting menu for 11.']],
+21:[['~7:30 AM','eat','Breakfast at Mercado Central','At the hotel · included (opens 7 AM). Grab snacks from the JW Market for the drive.'],['9:00 AM','stay','Check out and leave the JW Marriott','Checkout is 12 PM; leaving at 9 gives the day more room.'],['9:00 – ~11:00 AM','drive','Drive to Llanos de Cortés waterfall','About 2 hours, past Liberia to near Bagaces.'],['~11:00 AM – 12:30 PM','do','Swim at Llanos de Cortés','Warm pool and a sandy beach under a 12 m (40 ft) waterfall. Swimsuits, towels, water shoes.'],['~12:30 – 2:45 PM','drive','Drive to Monteverde','About 2–2.5 hours. The last stretch climbs into the mountains.'],['~2:45 PM','eat','Lunch at Monteverde Brewing Company','In Santa Elena. Call ahead for 11 and ask about vegetarian dishes.'],['~4:00 PM','rest','Check in at Villas Refugio Verde, rest and relax','Self check-in with a lockbox. Change into long pants and a jacket.'],['~5:45 – 7:45 PM','do','Guided night walk with Pasión Costa Rica','About 2 hours. Frogs, sloths and other night animals, with a naturalist guide and flashlights.'],['~8:00 PM','eat','Dinner at The Jungle','Santa Elena, open until 9:30 PM. Call ahead for 11.']],
+22:[['~7:30 AM','eat','Breakfast at The Open Kitchen','All-day breakfast from 7 AM.'],['9:00 AM','do','Treetopia Park','Explorer or Adventure package, about 4 hours. Arrive 15 minutes early.'],['~1:15 PM','eat','Lunch at Taco Taco','Full plant-based menu.'],['~2:30 – 4:30 PM','do','Don Juan coffee, chocolate and sugarcane tour','About 2 hours, with tastings.'],['~4:30 PM','rest','Back to the villa to rest',''],['~7:00 PM','eat','Dinner at Tree House Restaurant','Live music from 7 PM. Ask about vegetarian dishes.']],
+23:[['~8:00 AM','eat','Breakfast at Stella’s Bakery','Opens 6:30 AM. Pancakes, smoothie bowls, quiche and pastries. Call ahead for 11.'],['10:00 AM','stay','Check out of Villas Refugio Verde',''],['10:00 AM – ~2:00 PM','drive','Drive to La Fortuna','About 3.5–4 hours; the road goes around Lake Arenal.'],['~2:00 PM','eat','Late lunch at Organico Fortuna','Mostly plant-based, downtown.'],['3:00 PM','stay','Check in at Mayoli Hill Family Villa','Self check-in with a key safe.'],['~5:00 PM','do','Baldi Hot Springs','3–5 hours of pools and slides. Dinner there, or Sunny’s Indian after.']],
+24:[['~8:00 AM','eat','Breakfast at Arabigos Coffee House','Vegan breakfast with tofu scramble. Suggested.'],['9:30 AM','drive','Leave the villa',''],['~10:00 AM – 12:30 PM','do','Místico Hanging Bridges (guided)','Suggested: wildlife and volcano views.'],['~1:00 PM','eat','Lunch at Organico Fortuna','Suggested.'],['~2:30 – 4:30 PM','do','Chocolate tour','Suggested: hands-on, with tastings.'],['~5:00 PM','rest','Rest and pack','You leave by 9 AM tomorrow.'],['Evening','eat','Christmas Eve dinner at Sunny’s Indian','Call ahead to confirm they’re open and reserve for 11.']],
+25:[['~8:00 AM','eat','Breakfast at the villa','Groceries bought on Dec 24.'],['9:00 AM','drive','Leave the villa, drive to Liberia airport','About 2.5–3 hours. Checkout is 11 AM.'],['~12:00 PM','drive','Return the rental car at LIR','Check bags at least 60 minutes before departure.'],['2:20 PM','fly','UA 1516 to Houston','Lands 6:04 PM. Flight about 3 h 44 m.'],['7:55 PM','fly','UA 1581 to San Francisco','Lands 10:28 PM. Flight about 4 h 33 m.']]};
+const KIND={eat:'Eat',do:'Do',drive:'Drive',fly:'Fly',stay:'Hotel',rest:'Rest'};
+
+/* ---------- scenes ---------- */
+const scenes={
+coast:`<svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient></defs>
+<rect width="1200" height="340" fill="url(#gs)"/><circle cx="880" cy="110" r="54" fill="var(--sun)"/>
+<path d="M600 210 Q700 150 820 196 L860 210Z" fill="var(--h2)" opacity=".6"/>
+<rect y="206" width="1200" height="80" fill="var(--sea1)"/>
+${[0,1,2,3].map(i=>`<path d="M${i*300} ${222+i%2*14} q75 -10 150 0 t150 0" stroke="var(--sea2)" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}
+<path d="M0 290 Q300 250 640 276 T1200 262 V340 H0Z" fill="var(--sand)"/>
+<path d="M1010 300 Q1020 220 1046 150" stroke="var(--trunk)" stroke-width="12" fill="none" stroke-linecap="round"/>
+<g stroke="var(--leaf)" stroke-width="15" fill="none" stroke-linecap="round"><path d="M1046 150 Q1000 132 962 160"/><path d="M1046 150 Q1100 126 1134 156"/><path d="M1046 150 Q1032 104 994 98"/><path d="M1046 150 Q1074 108 1112 106"/><path d="M1046 150 Q1050 120 1040 92"/></g>
+<path d="M1110 296 Q1114 250 1130 212" stroke="var(--trunk)" stroke-width="9" fill="none" stroke-linecap="round"/>
+<g stroke="var(--leaf)" stroke-width="11" fill="none" stroke-linecap="round"><path d="M1130 212 Q1096 200 1074 220"/><path d="M1130 212 Q1170 196 1196 216"/><path d="M1130 212 Q1124 180 1100 174"/></g></svg>`,
+forest:`<svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="1200" height="340" fill="var(--mist)"/>
+<path d="M0 190 Q160 120 340 170 T700 140 T1200 120 V340 H0Z" fill="var(--h1)"/>
+<rect y="168" width="1200" height="26" fill="var(--mist)" opacity=".7"/>
+<path d="M0 230 Q220 170 470 214 T900 190 T1200 186 V340 H0Z" fill="var(--h2)"/>
+<path d="M560 236 Q790 290 1060 236" stroke="var(--trunk)" stroke-width="5" fill="none"/><path d="M560 222 Q790 276 1060 222" stroke="var(--trunk)" stroke-width="3" fill="none"/>
+${Array.from({length:17},(_,i)=>{const x=575+i*29,y=236+Math.sin(i/16*Math.PI)*42;return `<line x1="${x}" y1="${y-15}" x2="${x}" y2="${y}" stroke="var(--trunk)" stroke-width="2"/>`}).join('')}
+<rect x="550" y="196" width="14" height="60" fill="var(--trunk)"/><rect x="1056" y="196" width="14" height="60" fill="var(--trunk)"/>
+<path d="M0 280 Q260 236 520 270 T1200 256 V340 H0Z" fill="var(--h3)"/>
+${[[90,250,46],[180,262,38],[1110,244,50],[1180,258,36],[300,272,30]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--h4)"/>`).join('')}
+<path d="M0 312 Q400 290 800 306 T1200 300 V340 H0Z" fill="var(--h4)"/>
+<rect y="122" width="1200" height="14" fill="var(--mist)" opacity=".55"/></svg>`,
+volcano:`<svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--dusk1)"/><stop offset="1" stop-color="var(--dusk2)"/></linearGradient></defs>
+<rect width="1200" height="340" fill="url(#gv)"/>
+<path d="M640 290 L860 80 Q880 62 900 80 L1140 290Z" fill="var(--rock)"/>
+<path d="M860 80 Q880 62 900 80 L930 116 Q880 104 832 116Z" fill="var(--rock2)"/>
+<path d="M880 70 Q868 44 886 30 Q904 16 892 -4" stroke="#fff" stroke-width="10" fill="none" opacity=".55" stroke-linecap="round" class="steam"/>
+<path d="M0 270 Q200 236 420 262 T820 250 T1200 244 V340 H0Z" fill="var(--h3)"/>
+${[[700,252,40],[760,262,34],[1090,250,44],[1160,262,34]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--h4)"/>`).join('')}
+<path d="M0 300 Q400 282 800 298 T1200 292 V340 H0Z" fill="var(--h4)"/>
+<ellipse cx="960" cy="312" rx="110" ry="16" fill="var(--pool)"/>
+<g stroke="#fff" stroke-width="4" fill="none" opacity=".75" stroke-linecap="round" class="steam"><path d="M920 298 q-8 -16 2 -30"/><path d="M960 296 q-8 -18 2 -34"/><path d="M1000 298 q-8 -16 2 -30"/></g></svg>`};
+
+const pano=`<svg viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="gp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--sky1)"/><stop offset=".55" stop-color="var(--mist)"/><stop offset="1" stop-color="var(--dusk2)"/></linearGradient></defs>
+<rect width="1200" height="360" fill="url(#gp)"/>
+<path d="M420 250 Q520 130 640 180 T800 160 L820 280 H420Z" fill="var(--h1)"/>
+<path d="M820 290 L960 110 Q975 96 990 110 L1160 290Z" fill="var(--rock)"/><path d="M960 110 Q975 96 990 110 L1010 136 Q975 126 940 136Z" fill="var(--rock2)"/>
+<path d="M975 100 q-10 -20 4 -36 q14 -16 4 -36" stroke="#fff" stroke-width="8" fill="none" opacity=".5" stroke-linecap="round" class="steam"/>
+<rect y="236" width="470" height="70" fill="var(--sea1)"/><path d="M0 252 q60 -8 120 0 t120 0 t120 0 t120 0" stroke="var(--sea2)" stroke-width="4" fill="none"/>
+<path d="M440 276 Q560 220 700 256 T900 262 T1200 250 V360 H440Z" fill="var(--h3)"/>
+<path d="M0 300 Q200 270 440 292 L460 360 H0Z" fill="var(--sand)"/>
+<path d="M300 296 Q306 240 322 196" stroke="var(--trunk)" stroke-width="9" fill="none" stroke-linecap="round"/>
+<g stroke="var(--leaf)" stroke-width="11" fill="none" stroke-linecap="round"><path d="M322 196 Q290 184 264 204"/><path d="M322 196 Q358 180 384 200"/><path d="M322 196 Q314 166 290 160"/><path d="M322 196 Q340 166 366 164"/></g>
+${[[560,276,34],[630,268,40],[1080,280,36],[1150,272,42]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--h4)"/>`).join('')}
+<path d="M0 340 Q600 316 1200 334 V360 H0Z" fill="var(--h4)"/>
+<path d="M200 298 C360 300 440 210 600 214 S860 240 1000 250" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" fill="none"/>
+${[[200,298,'#0a8ea0'],[600,214,'#2f7a4e'],[1000,250,'#d4572a']].map(([x,y,c])=>`<g><circle cx="${x}" cy="${y}" r="15" fill="${c}" stroke="#fff" stroke-width="4"/></g>`).join('')}</svg>`;
+
+/* ---------- state ---------- */
+const st={view:'overview',sec:{},day:{},meal:{}};
+places.forEach(p=>{st.sec[p.id]='itinerary';const ds=days.filter(d=>d.p===p.id);st.day[p.id]=(ds.find(d=>d.open)||ds.find(d=>!d.fly)||ds[0]).d});
+const P=id=>places.find(p=>p.id===id);
+const linkRow=o=>(o.site||o.map)?`<div class="links">${o.site?`<a href="${esc(o.site)}" target="_blank" rel="noopener">Website ↗</a>`:''}${o.map?`<a href="${esc(o.map)}" target="_blank" rel="noopener">Map ↗</a>`:''}</div>`:'';
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+
+function tabs(){
+ const items=[{id:'overview',name:'Overview'},...places];
+ document.getElementById('tabs').innerHTML=items.map(i=>`<button class="tab" data-go="${i.id}" ${st.view===i.id?'aria-current="page"':''}>${esc(i.name)}</button>`).join('');
+}
+
+const fk={16:[['UA 505','SFO','11:59 PM','IAH','5:50 AM (+1)']],17:[['UA 2009','IAH','7:52 AM','LIR','11:24 AM']],25:[['UA 1516','LIR','2:20 PM','IAH','6:04 PM'],['UA 1581','IAH','7:55 PM','SFO','10:28 PM']]};
+const stays=[
+ {k:'On the plane',sub:'Overnight flight to Houston',ds:[16],c:'#5f6f6a'},
+ {k:'JW Marriott Costa Elena',sub:'Costa Elena · Dec 17–21',n:'4 nights',ds:[17,18,19,20],c:'#0a8ea0',go:'costa-elena'},
+ {k:'Villas Refugio Verde',sub:'Monteverde · Dec 21–23',n:'2 nights',ds:[21,22],c:'#2f7a4e',go:'monteverde'},
+ {k:'Mayoli Hill Family Villa',sub:'La Fortuna · Dec 23–25',n:'2 nights',ds:[23,24],c:'#d4572a',go:'la-fortuna'},
+ {k:'Home',sub:'Land at SFO 10:28 PM',ds:[25],c:'#5f6f6a'}];
+function overview(){
+ const legs=[
+  {g:'Going',date:'Wed, Dec 16 → Thu, Dec 17',tot:'9h 25m',mi:'3,110',air:'7h 23m in the air + 2h 02m layover',f:[['UA 505','SFO','11:59 PM','IAH','5:50 AM','3h 51m','+1 day'],['UA 2009','IAH','7:52 AM','LIR','11:24 AM','3h 32m']],lay:'2h 02m in Houston'},
+  {g:'Coming home',date:'Fri, Dec 25',tot:'10h 08m',mi:'3,110',air:'8h 17m in the air + 1h 51m layover',f:[['UA 1516','LIR','2:20 PM','IAH','6:04 PM','3h 44m'],['UA 1581','IAH','7:55 PM','SFO','10:28 PM','4h 33m']],lay:'1h 51m in Houston'}];
+ const tz={SFO:'Pacific time',IAH:'Central time',LIR:'Costa Rica time'};
+ const leg=x=>`<div class="leg"><div class="lh"><b>${x[0]}</b><span>${x[5]} flight</span></div><div class="lt"><div><small>${x[1]} departs</small><strong>${x[2]}</strong><small class="tz">${tz[x[1]]}</small></div><i aria-hidden="true">→</i><div><small>${x[3]} lands</small><strong>${x[4]}</strong><small class="tz">${tz[x[3]]}${x[6]?` · ${x[6]}`:''}</small></div></div></div>`;
+ return `<section class="scene" style="height:clamp(240px,34vw,380px)">${pano}<div class="cap wrap"><h1>Costa Rica</h1><p class="sub">December 16–25, 2026</p></div></section>
+ <div class="wrap"><div class="stops">${places.map(p=>`<button class="stop" style="background:${p.color}" data-go="${p.id}"><b>${esc(p.name)}</b><span>${esc(p.dates)} · ${esc(p.hotel.name.replace(' Resort & Spa',''))}</span></button>`).join('')}</div></div>
+ <section class="band"><div class="wrap ov">
+  <div><h2>The plan, by where we sleep</h2>${stays.map(s=>`<div class="stay" style="--sc:${s.c}"><${s.go?`button data-go="${s.go}"`:'div'} class="sth"><span><b>${esc(s.k)}</b><span>${esc(s.sub)}</span></span>${s.n?`<span class="nts">${s.n}</span>`:''}</${s.go?'button':'div'}>${s.ds.map(n=>{const d=days.find(x=>x.d===n);return `<button class="row" data-day="${d.p}|${d.d}"><span class="dt">Dec ${d.d}<small>${d.w}</small></span><span><b>${esc(d.t)}</b>${d.open?'<br><span class="wh">Open day, still to plan</span>':fk[d.d]?fk[d.d].map(f=>`<span class="fk"><b>${f[0]}</b> ${f[1]} <span class="nowrap">${f[2]}</span> → ${f[3]} <span class="nowrap">${f[4]}</span></span>`).join(''):d.go?'<br><span class="wh">Travel day</span>':''}</span><span class="dot" style="background:${d.open?'transparent':s.c};border:2.5px solid ${s.c}" title="${d.open?'Open day':'Planned'}"></span></button>`}).join('')}</div>`).join('')}
+  <p class="note" style="margin-top:12px">Hollow dot = open day, still to plan. Tap any day to open it.</p></div>
+  <div>
+   <div class="blk"><h3>Flights</h3>
+    ${legs.map(g=>`<details class="fx"><summary><span class="gh"><b>${g.g}</b> · ${g.date}</span>${g.f.map(x=>`<span class="kf"><b>${x[0]}</b><span><span class="nowrap">${x[1]} ${x[2]}</span> → <span class="nowrap">${x[3]} ${x[4]}${x[6]?' (+1)':''}</span></span></span>`).join('')}<span class="more">Flight details</span></summary>
+     <div class="fxb"><div class="tot"><strong>${g.tot}</strong><span>total travel time<br>${g.air}</span></div>${leg(g.f[0])}<p class="lay">${g.lay}</p>${leg(g.f[1])}
+     <p class="note" style="margin:10px 0 0">About ${g.mi} miles in all. Times are local at each airport: Costa Rica is 2 hours ahead of California, and on the same time as Houston in December.</p></div></details>`).join('')}</div>
+   <div class="blk"><h3>Getting around</h3><p style="margin:0">Rental car is booked. Pick it up at Liberia airport (LIR) on Dec 17 and return it there on Dec 25.</p></div>
+   <div class="blk"><h3>Heads-ups</h3><ul>
+    <li><b>Dec 21:</b> check out and leave the JW by 9 AM to swim at Llanos de Cortés on the way and reach Monteverde well before dark (sunset ~5:30 PM).</li>
+    <li><b>Dec 25:</b> leave the villa by ~9 AM. United needs bags checked 60+ minutes before the 2:20 PM flight, and it’s Christmas Day.</li>
+    <li><b>Dec 24–25:</b> restaurant hours may change.</li>
+    <li><b>Hot springs passes</b> sell out around Christmas.</li></ul></div>
+   <div class="blk" style="background:var(--tint);border-color:transparent"><h3>Still to book</h3><ul>
+    <li>Christmas Eve dinner in La Fortuna (call ahead for 11)</li>
+    <li>Hot springs passes for Dec 23</li></ul></div>
+  </div></div></section>`;
+}
+
+const VG={menu:['100% vegetarian menu','100% menu','A separate, fully vegetarian (and vegan) menu. Order anything on it.'],most:['About 80% vegetarian','~80% veg','Most of the menu is vegetarian or plant-based.'],half:['About half vegetarian','~50% veg','Plenty of clearly vegetarian dishes alongside meat ones.'],some:['Some vegetarian','some veg','A few vegetarian choices; ask what else they can make.'],req:['100% vegetarian on request','on request','They can make it fully vegetarian if you ask ahead.']};
+function actCard(a){const ch=/propos|suggest|the plan/.test(a.fitT);return `<article class="card${a.skip?' alt':''}${ch?' onplan':''}">${ch?`<p class="plantag">Our pick: Dec ${a.fit.join(', Dec ')}</p>`:''}<h3>${esc(a.n)}</h3>${a.skip?`<p class="skip"><b>Why we’re skipping it:</b> ${esc(a.skip)}</p>`:''}<div class="tags"><span class="tag a">${esc(a.fitT)}</span><span class="tag">${esc(a.time)}</span></div><p>${esc(a.what)}</p><p class="note"><b>Kids 8–10:</b> ${esc(a.k)}</p><p class="note"><b>Cost:</b> ${esc(a.cost)}</p><p class="note"><b>For the group:</b> ${esc(a.note)}</p>${linkRow(a)}</article>`}
+function eatCard(e,plan){const v=VG[e.vg];return `<article class="card${plan?' onplan':''}">${plan?`<p class="plantag">${esc(plan)}</p>`:''}<h3>${esc(e.n)}</h3>${v?`<p class="vg vg-${e.vg}"><b>${v[0]}</b><span>${v[2]}</span></p>`:''}<div class="tags"><span class="tag a">${esc(e.best)}</span><span class="tag">${esc(e.c)}</span>${e.price?`<span class="tag">${esc(e.price)}</span>`:''}${e.hrs?`<span class="tag">${esc(e.hrs)}</span>`:''}</div><p>${esc(e.what)}</p>${e.veg?`<p class="note"><b>Vegetarian:</b> ${esc(e.veg)}</p>`:''}${e.book?`<p class="note"><b>For 11:</b> ${esc(e.book)}</p>`:''}${rlinks(e)}</article>`}
+
+const PROP22=`<div class="rec fade"><div><p class="kicker">Proposal for Tue, Dec 22</p><h2>Treetopia + Don Juan tour</h2><p>An active morning in the cloud forest, then an easy, hands-on afternoon with tastings. Both are good with kids, and the farm tour is a good backup if it rains.</p></div>
+    <ol class="incl prop"><li><b>9 AM · Treetopia Park</b><span>Tours leave on the hour; arrive about 15 minutes early. Pick one package for the group:</span><div class="pk"><div><b>Explorer package</b><ul><li>TreeTram cableway up through the cloud forest</li><li>Sky Trek zipline: 7 cables, about 1.9 miles; kids ride the same zipline as adults</li><li>Sky Walk: 6 hanging bridges, including a glass bridge</li><li>Optional 80-foot free-fall drop for the brave</li><li>About 4 hours · about $129 per adult</li></ul><a href="https://treetopiapark.com/packages/explorer-package/" target="_blank" rel="noopener">Explorer package on treetopiapark.com ↗</a></div><div><b>Adventure package</b><ul><li>TreeTram cableway up through the cloud forest</li><li>Sky Trek zipline: 7 cables</li><li>Arboreal Challenge Course: tandem zipline bike, tree climbing, 4 monkey bridges and a tree free jump</li><li>No hanging bridges</li><li>About $125–139 per adult; check age and height limits for the challenge course</li></ul><a href="https://treetopiapark.com/packages/adventure-package/" target="_blank" rel="noopener">Adventure package on treetopiapark.com ↗</a></div></div><span class="pkn">We’ll confirm the package with everyone, then finalize.</span></li><li><b>Lunch</b><span>Back in Santa Elena: Taco Taco has a full plant-based menu.</span></li><li><b>Afternoon · Don Juan coffee, chocolate and sugarcane tour</b><span>Hands-on farm tour with tastings, about 2 hrs. Private: $82 adult / $45 ages 7–12, plus tax.</span></li><li><b>Dinner</b><span>Tree House Restaurant in Santa Elena, with live music from 7 PM. Reserve for 11 and ask about vegetarian dishes.</span></li></ol></div>
+    <p class="note" style="margin:16px 0 0">This is a proposal, not booked. Check the Don Juan tour times before booking Treetopia so the day fits.</p>`;
+const PROP23=`<div class="rec fade"><div><p class="kicker">Proposal for Wed, Dec 23</p><h2>Drive to La Fortuna, then Baldi Hot Springs</h2><p>A long driving day that ends with a relaxing soak. Baldi has a kids’ area and big water slides, so it works for everyone.</p></div>
+    <ol class="incl prop"><li><b>By 10 AM · Leave Monteverde</b><span>Check out of Villas Refugio Verde.</span></li><li><b>Midday · Drive to La Fortuna</b><span>About 3.5–4 hours. There’s no direct road, so the route goes around Lake Arenal. Stop for lunch on the way.</span></li><li><b>After 3 PM · Check in</b><span>Mayoli Hill Family Villa, self check-in with a key safe.</span></li><li><b>From about 5 PM · Baldi Hot Springs</b><span>3–5 hours of pools, a kids’ play area and big slides (120 cm / 3 ft 11 in minimum). About $40+ per person; kid rate ages 6–10.</span></li><li><b>Dinner</b><span>At Baldi if your pass includes dinner (check the vegetarian options), or Sunny’s Indian or India Curry House.</span></li></ol></div>
+    <p class="note" style="margin:16px 0 0">This is a proposal, not booked. Book Baldi passes soon: they sell out around Christmas.</p>`;
+const PROPS={22:PROP22,23:PROP23};
+const stubs=(ds,cur)=>`<div class="stubs" role="tablist" aria-label="Days">${ds.map(x=>`<button class="stub${x.open?' open':''}" role="tab" aria-selected="${x.d===cur}" data-pick="${x.d}"><span class="w">${x.w}</span><span class="d">${x.d}</span><span class="s">${x.open?'Open':'Planned'}</span></button>`).join('')}</div>`;
+function place(p){
+ const sec=st.sec[p.id],ds=days.filter(d=>d.p===p.id);
+ const segs=[['itinerary','Itinerary'],['hotel',/Airbnb/.test(p.hotel.kind)?'Airbnb':'Hotel'],['restaurants','Restaurants'],['activities','Activities']];
+ let body='';
+ if(sec==='itinerary'){
+  const d=ds.find(x=>x.d===st.day[p.id])||ds[0],sc=sched[d.d]||[];
+  body=`${stubs(ds,d.d)}
+  <div class="day fade"><div><p class="kicker">${d.w}, December ${d.d}</p><h2>${esc(d.t)}</h2>
+   ${d.warn?`<div class="warn">${esc(d.warn)}</div>`:''}
+   <ol class="tl">${sc.map(([t,k,ti,de])=>`<li class="k-${k}"><span class="tt">${esc(t)}</span><span class="tk">${KIND[k]}</span><div><b>${esc(ti)}</b>${de?`<span>${esc(de)}</span>`:''}${qlinks(ti)}</div></li>`).join('')}</ol></div>
+   <aside class="side"><dl class="facts" style="margin-top:0">${d.wear?`<div class="fact"><dt>What to wear</dt><dd>${esc(d.wear)}</dd></div>`:''}<div class="fact"><dt>Sleep at</dt><dd>${esc(d.sleep)}</dd></div>
+   ${d.note?`<div class="fact"><dt>Good to know</dt><dd>${esc(d.note)}</dd></div>`:''}</dl>
+   <div class="links" style="margin-top:12px"><button class="lnk" data-sec="restaurants">All restaurant options →</button><button class="lnk" data-sec="activities">All activity options →</button></div></aside></div>${PROPS[d.d]||''}`;
+ }else if(sec==='hotel'){
+  const h=p.hotel;
+  body=`<div class="hotel fade"><div><p class="kicker">${esc(h.kind)}</p><h2>${esc(h.name)}</h2>
+   <div class="big"><div><small>Dates</small><strong>${esc(h.nights)}</strong></div><div><small>Check-in</small><strong>${esc(h.in)}</strong></div><div><small>Checkout</small><strong>${esc(h.out)}</strong></div></div></div>
+   <dl class="facts"><div class="fact"><dt>Address</dt><dd>${esc(h.address)}</dd></div>
+   ${h.host?`<div class="fact"><dt>Host</dt><dd>${esc(h.host)}</dd></div>`:''}
+   <div class="fact"><dt>Phone</dt><dd><a href="tel:${esc(h.phone.replace(/\s/g,''))}">${esc(h.phone)}</a></dd></div>
+   <div class="fact"><dt>Stay</dt><dd>${esc(h.count)}</dd></div>
+   <div class="fact"><dt>Good to know</dt><dd>${h.notes.map(esc).join('<br>')}</dd></div>
+   <div class="fact"><dt>Links</dt><dd>${linkRow(h)}</dd></div></dl></div>`;
+ }else if(sec==='restaurants'){
+  const mk=st.meal[p.id]||'b',RX={b:/breakfast/i,l:/lunch/i,d:/dinner/i},ML={b:'breakfast',l:'lunch',d:'dinner'};
+  const xs=[X.ok,X.stella,X.boca,X.cmv,X.arab].filter(x=>x.p===p.id).map(x=>({n:x.n,p:x.p,vg:x.vg,c:'Caf\u00e9',best:'Breakfast',what:x.why,site:x.site,hc:x.hc,menu:x.menu,book:''}));
+  const pool=[...eats.filter(e=>e.p===p.id),...xs].filter(e=>RX[mk].test(e.best)||/any time/i.test(e.best));
+  const when=e=>Object.entries(meals).filter(([d,m])=>m[mk]&&m[mk].pick&&m[mk].pick.n===e.n).map(([d,m])=>({d:+d,ch:!!m[mk].pick.chosen}));
+  const tagged=pool.map(e=>({e,w:when(e)})).sort((a,b)=>(a.w.length?Math.min(...a.w.map(x=>x.d)):99)-(b.w.length?Math.min(...b.w.map(x=>x.d)):99));
+  body=`<p class="intro fade">${esc(p.eatIntro)}</p>
+   <div class="seg meals" role="tablist" aria-label="Meals" style="margin-top:16px">${[['b','Breakfast'],['l','Lunch'],['d','Dinner']].map(([k,l])=>`<button role="tab" aria-selected="${mk===k}" data-meal="${k}">${l}</button>`).join('')}</div>
+   <div class="cards fade">${tagged.map(({e,w})=>eatCard(e,w.length?'Our pick: '+w.map(x=>`Dec ${x.d}`).join(', ')+' '+ML[mk]:'')).join('')||'<p class="empty">No places listed for this meal.</p>'}</div>`;
+ }else{
+  const list=acts.filter(a=>a.p===p.id).sort((a,b)=>(b.plan||0)-(a.plan||0));
+  if(p.id==='costa-elena'){
+   body=`<div class="rec fade"><div><p class="kicker">Our plan for Dec 18–20</p><h2>Stay at the resort</h2><p>After the red-eye, and before two long drives and busy days in Monteverde and La Fortuna, we’re keeping Costa Elena easy. Everything below is included in the all-inclusive.</p><div class="links"><a href="https://www.marriott.com/en-us/hotels/lircj-jw-marriott-costa-elena-resort-all-inclusive/experiences" target="_blank" rel="noopener">Resort activities ↗</a></div></div>
+    <ul class="incl"><li><b>Kids Club</b><span>JW Family Club, ages 3–12</span></li><li><b>Three pools</b><span>One with a water slide and kids’ area</span></li><li><b>Beach</b><span>Playa El Jobo, with paddleboarding and other non-motorized water sports</span></li><li><b>Daily activities</b><span>Plus nightly shows</span></li><li><b>9 vegetarian-friendly places to eat</b><span>See Restaurants</span></li></ul></div>
+    <p class="note" style="margin:16px 0 0">Spa treatments, motorized water sports and tours cost extra. Ask the resort for the Kids Club hours and the daily activity schedule.</p>`;
+  }else{
+   const isCh=a=>/propos|suggest|the plan/.test(a.fitT);
+   const chosen=list.filter(isCh).sort((x,y)=>x.fit[0]-y.fit[0]),alts=list.filter(a=>!isCh(a));
+   body=`${chosen.length?`<h3 class="alth">On the plan</h3><div class="cards fade">${chosen.map(actCard).join('')}</div>`:''}<h3 class="alth">More things to do in ${esc(p.name)}</h3><div class="cards fade">${alts.map(actCard).join('')}</div>`;
+  }
+ }
+ return `<section class="scene">${scenes[p.theme]}<div class="cap wrap"><h1>${esc(p.name)}</h1><p class="sub">${esc(p.dates)} · ${esc(p.hotel.name.replace(' Resort & Spa',''))}</p></div></section>
+ <section class="band"><div class="wrap"><div class="seg" role="tablist" aria-label="Sections">${segs.map(([k,l])=>`<button role="tab" aria-selected="${sec===k}" data-sec="${k}">${l}</button>`).join('')}</div>${body}</div></section>`;
+}
+
+function render(){
+ const p=P(st.view);
+ document.body.dataset.place=p?p.theme:'coast';
+ tabs();
+ document.getElementById('app').innerHTML=p?place(p):overview();
+}
+function go(v,keepScroll){st.view=v;if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);render();if(!keepScroll)window.scrollTo({top:0})}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go){go(b.dataset.go);return}
+ if(b.dataset.day){const [pid,d]=b.dataset.day.split('|');st.sec[pid]='itinerary';st.day[pid]=+d;go(pid);return}
+ if(b.dataset.sec){st.sec[st.view]=b.dataset.sec;render();return}
+ if(b.dataset.meal){st.meal[st.view]=b.dataset.meal;render();return}
+ if(b.dataset.pick){st.day[st.view]=+b.dataset.pick;render()}
+});
+document.addEventListener('keydown',e=>{
+ const t=e.target.closest&&e.target.closest('.stub');if(!t||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ const ds=days.filter(d=>d.p===st.view),i=ds.findIndex(d=>d.d===st.day[st.view]),n=ds[i+(e.key==='ArrowRight'?1:-1)];
+ if(n){st.day[st.view]=n.d;render();document.querySelector('.stub[aria-selected=true]')?.focus()}
+});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==st.view&&(h==='overview'||P(h)))go(h)});
+
+const h=location.hash.slice(1);
+const now=new Date(),today=days.find(d=>now.getFullYear()===2026&&now.getMonth()===11&&now.getDate()===d.d);
+if(h&&(h==='overview'||P(h)))st.view=h;
+else if(today){st.view=today.p;st.day[today.p]=today.d}
+render();
+}
+</script>
+</body>
+</html>
