@@ -189,6 +189,22 @@ button.sth{cursor:pointer}button.sth:hover{filter:brightness(1.08)}
 .plantag{margin:0;font-size:14px;font-weight:800;color:light-dark(#1d5435,#9bd8b2)}
 .pnote{background:light-dark(#fff4d6,#2e2610);border:1px solid light-dark(#f0d48a,#5c4a1c);border-radius:16px;padding:16px 20px;max-width:900px}
 .pnote b{display:block;font:800 17px Unbounded,sans-serif;margin-bottom:4px}.pnote p{margin:0}
+.hcard{margin-top:20px;border:1px solid var(--line);border-radius:22px;overflow:hidden;max-width:1100px}
+.hhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding:clamp(18px,3vw,28px);background:var(--tint)}
+.hhead h2{font-size:clamp(26px,3.4vw,38px)}
+.haddr{margin:8px 0 0;color:var(--mute)}
+.hbtns{display:flex;flex-wrap:wrap;gap:8px}
+.hb{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;background:var(--accent);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+.hb:hover{filter:brightness(1.1)}
+.hstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hstats div{padding:16px clamp(14px,2vw,24px)}.hstats div+div{border-left:1px solid var(--line)}
+.hstats small{display:block;font-weight:600;color:var(--mute);font-size:14px}
+.hstats strong{font:800 clamp(18px,2.2vw,24px)/1.2 Unbounded,sans-serif;white-space:nowrap}
+.hcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,3vw,40px);padding:clamp(18px,3vw,28px)}
+.hcols h3{font-size:18px;margin-bottom:10px}
+.hdl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0}.hdl dt{font-weight:700;color:var(--mute)}.hdl dd{margin:0}
+.hul{margin:0;padding-left:18px}.hul li{margin-bottom:8px}
+@media(max-width:700px){.hstats{grid-template-columns:repeat(2,minmax(0,1fr))}.hstats div:nth-child(3){border-left:0}.hstats div:nth-child(n+3){border-top:1px solid var(--line)}.hcols{grid-template-columns:minmax(0,1fr)}.hhead{align-items:flex-start}}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding-block:24px}
 @media(max-width:820px){.day,.hotel,.ov{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.brand{display:none}.tabs{margin-left:0;gap:4px}.top .wrap{padding-inline:10px}.tab{font-size:13px;padding:8px 9px}.seg button{font-size:14px;padding:8px 9px}.stops{grid-template-columns:minmax(0,1fr);margin-top:12px}.fact{grid-template-columns:minmax(0,1fr);gap:2px}.row{grid-template-columns:4.6em minmax(0,1fr) auto}.cards{grid-template-columns:minmax(0,1fr)}}
@@ -485,15 +501,15 @@ function place(p){
    ${d.note?`<div class="fact"><dt>Good to know</dt><dd>${esc(d.note)}</dd></div>`:''}</dl>
    <div class="links" style="margin-top:12px"><button class="lnk" data-sec="restaurants">All restaurant options →</button><button class="lnk" data-sec="activities">All activity options →</button></div></aside></div>${PROPS[d.d]||''}`;
  }else if(sec==='hotel'){
-  const h=p.hotel;
-  body=`<div class="hotel fade"><div><p class="kicker">${esc(h.kind)}</p><h2>${esc(h.name)}</h2>
-   <div class="big"><div><small>Dates</small><strong>${esc(h.nights)}</strong></div><div><small>Check-in</small><strong>${esc(h.in)}</strong></div><div><small>Checkout</small><strong>${esc(h.out)}</strong></div></div></div>
-   <dl class="facts"><div class="fact"><dt>Address</dt><dd>${esc(h.address)}</dd></div>
-   ${h.host?`<div class="fact"><dt>Host</dt><dd>${esc(h.host)}</dd></div>`:''}
-   <div class="fact"><dt>Phone</dt><dd><a href="tel:${esc(h.phone.replace(/\s/g,''))}">${esc(h.phone)}</a></dd></div>
-   <div class="fact"><dt>Stay</dt><dd>${esc(h.count)}</dd></div>
-   <div class="fact"><dt>Good to know</dt><dd>${h.notes.map(esc).join('<br>')}</dd></div>
-   <div class="fact"><dt>Links</dt><dd>${linkRow(h)}</dd></div></dl></div>`;
+  const h=p.hotel,tel=h.phone.replace(/[^\d+]/g,''),wa='https://wa.me/'+tel.replace('+','');
+  const btn=(t,u)=>`<a class="hb" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+  body=`<article class="hcard fade">
+   <header class="hhead"><div><p class="kicker" style="margin:0 0 4px">${esc(h.kind)}</p><h2>${esc(h.name)}</h2><p class="haddr">${esc(h.address)}</p></div>
+    <div class="hbtns">${btn('Map ↗',h.map)}${h.site?btn('Website ↗',h.site):''}${h.host?btn('WhatsApp host ↗',wa):''}</div></header>
+   <div class="hstats"><div><small>Dates</small><strong>${esc(h.nights)}</strong></div><div><small>Nights</small><strong>${esc(h.count.replace(' nights',''))}</strong></div><div><small>Check-in</small><strong>${esc(h.in)}</strong></div><div><small>Checkout</small><strong>${esc(h.out)}</strong></div></div>
+   <div class="hcols"><section><h3>Contact</h3><dl class="hdl">${h.host?`<dt>Host</dt><dd>${esc(h.host)}</dd>`:''}<dt>Phone</dt><dd><span class="nowrap">${esc(h.phone)}</span></dd><dt>Address</dt><dd>${esc(h.address)}</dd></dl></section>
+   <section><h3>Good to know</h3><ul class="hul">${h.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></section></div>
+  </article>`;
  }else if(sec==='restaurants'){
   const mk=st.meal[p.id]||'b',RX={b:/breakfast/i,l:/lunch/i,d:/dinner/i},ML={b:'breakfast',l:'lunch',d:'dinner'};
   const xs=[X.ok,X.stella,X.boca,X.cmv,X.arab].filter(x=>x.p===p.id).map(x=>({n:x.n,p:x.p,vg:x.vg,c:'Caf\u00e9',best:'Breakfast',what:x.why,site:x.site,hc:x.hc,menu:x.menu,book:''}));
