@@ -779,8 +779,7 @@ function payments(){
  <h2 class="ph2">Everything paid so far</h2>
  <div class="ptable"><table><thead><tr><th>Date</th><th>What</th><th>Paid by</th><th class="r">Amount</th></tr></thead><tbody>${PAY.map(p=>`<tr><td>${esc(p.d)}</td><td><b>${esc(p.what)}</b><small>${esc(p.src)}</small></td><td>${esc(p.by)}<small>${esc(FAM[p.f].name)}</small></td><td class="r">${$$(p.amt)}</td></tr>`).join('')}</tbody><tfoot><tr><td></td><td><b>Total</b></td><td></td><td class="r"><b>${$$(total)}</b></td></tr></tfoot></table></div>
  <h2 class="ph2">Still to book</h2><div class="blk" style="background:var(--tint);border-color:transparent">${TOBOOK.replace(/<h3[^>]*>Still to book<\/h3>/,"")}</div>
- <h2 class="ph2">Not included yet</h2><ul class="miss">${PAYMISS.map(([a,b])=>`<li><b>${esc(a)}</b> · ${esc(b)}</li>`).join('')}</ul>
- <p class="note">Tell Ahana the amounts for these and the website will update the split.</p></div></section>`;
+</div></section>`;
 }
 let lastView=null;
 function show(){const changed=lastView!==st.view;lastView=st.view;render();if(changed)window.scrollTo({top:0})}
