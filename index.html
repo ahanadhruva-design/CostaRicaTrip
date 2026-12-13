@@ -549,24 +549,7 @@ function overview(){
     <li><b>Dec 22</b> · Treetopia Explorer package, 11 AM, all 11 (Gopi, paid)</li>
     <li><b>Dec 24</b> · Bogarin Trail guided sloth tour, 9 AM, all 11 (Prasanna; rest due at check-in)</li>
     <li><b>Dec 24</b> · Baldi Hot Springs day pass + 6 PM dinner buffet, all 11, vegetarian meals (Prasanna, paid)</li></ul>
-    <h3 style="margin-top:18px">Still to book</h3><p class="note" style="margin:0 0 12px">For 11 people, once the group agrees.</p>
-    <h4 class="bk">Activities</h4><ul>
-    <li><b>Dec 23</b> · Arenal 1968 lava trail (~2 PM, on the way in)</li>
-    <li><b>Open</b> · Balsa River rafting: no longer fits Dec 24 morning; decide whether to fit it in or skip</li></ul>
-    <h4 class="bk">Restaurants</h4><ul>
-    <li><b>Before Dec 17</b> · Email the JW: 11 vegetarians, ask about vegetarian and Indian-style options</li>
-    <li><b>Dec 18–20</b> · JW sit-down dinners: Leal (ask for a vegetarian tasting menu), Luciano and Santos</li>
-    <li><b>Dec 21</b> · Lunch: Monteverde Brewing Company (~2:45 PM)</li>
-    <li><b>Dec 21</b> · Dinner: The Jungle</li>
-    <li><b>Dec 22</b> · Breakfast: The Open Kitchen, 7 AM</li>
-    <li><b>Dec 22</b> · Late lunch: Taco Taco (~3:30 PM)</li>
-    <li><b>Dec 22</b> · Dinner: Tree House Restaurant</li>
-    <li><b>Dec 23</b> · Breakfast: Stella’s Bakery (on the way out of Monteverde)</li>
-    <li><b>Dec 23</b> · Lunch: Lake Arenal Brewery &amp; Farm (call ahead for 11)</li>
-    <li><b>Dec 23</b> · Dinner: Café Mediterráneo, 6:30 PM (reserve for 11)</li>
-    <li><b>Dec 24</b> · Breakfast: The Open Kitchen, La Fortuna, ~7:45 AM</li>
-    <li><b>Dec 25</b> · Breakfast: Red Frog Coffee Roaster (confirm Christmas hours on Dec 23–24)</li>
-    <li><b>Dec 25</b> · Lunch near LIR: Meztli, Café Europa or La Choza de Laurel (confirm Christmas hours)</li></ul></div>
+${TOBOOK}</div>
   </div></div></section>`;
 }
 
@@ -752,6 +735,26 @@ function packing(){
 }
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.pack;if(!k)return;let s={};try{s=JSON.parse(localStorage.getItem('cr-pack')||'{}');s[k]=e.target.checked;localStorage.setItem('cr-pack',JSON.stringify(s))}catch(x){}render()});
 
+const TOBOOK=`    <h3 style="margin-top:18px">Still to book</h3><p class="note" style="margin:0 0 12px">For 11 people, once the group agrees.</p>
+    <h4 class="bk">Getting around</h4><ul>
+    <li><b>Dec 17–25</b> · Rental cars for 11 people + bags (pick up and return at Liberia airport)</li></ul>
+    <h4 class="bk">Activities</h4><ul>
+    <li><b>Dec 23</b> · Arenal 1968 lava trail (~2 PM, on the way in)</li>
+    <li><b>Open</b> · Balsa River rafting: no longer fits Dec 24 morning; decide whether to fit it in or skip</li></ul>
+    <h4 class="bk">Restaurants</h4><ul>
+    <li><b>Before Dec 17</b> · Email the JW: 11 vegetarians, ask about vegetarian and Indian-style options</li>
+    <li><b>Dec 18–20</b> · JW sit-down dinners: Leal (ask for a vegetarian tasting menu), Luciano and Santos</li>
+    <li><b>Dec 21</b> · Lunch: Monteverde Brewing Company (~2:45 PM)</li>
+    <li><b>Dec 21</b> · Dinner: The Jungle</li>
+    <li><b>Dec 22</b> · Breakfast: The Open Kitchen, 7 AM</li>
+    <li><b>Dec 22</b> · Late lunch: Taco Taco (~3:30 PM)</li>
+    <li><b>Dec 22</b> · Dinner: Tree House Restaurant</li>
+    <li><b>Dec 23</b> · Breakfast: Stella’s Bakery (on the way out of Monteverde)</li>
+    <li><b>Dec 23</b> · Lunch: Lake Arenal Brewery &amp; Farm (call ahead for 11)</li>
+    <li><b>Dec 23</b> · Dinner: Café Mediterráneo, 6:30 PM (reserve for 11)</li>
+    <li><b>Dec 24</b> · Breakfast: The Open Kitchen, La Fortuna, ~7:45 AM</li>
+    <li><b>Dec 25</b> · Breakfast: Red Frog Coffee Roaster (confirm Christmas hours on Dec 23–24)</li>
+    <li><b>Dec 25</b> · Lunch near LIR: Meztli, Café Europa or La Choza de Laurel (confirm Christmas hours)</li></ul>`;
 const FAM={rao:{name:'Rao family',who:'Gopi, Preethi, Akira',n:3},sesh:{name:'Seshasayee family',who:'Prasanna, Archana, Shreya, Krishna',n:4},dhruva:{name:'Dhruva family',who:'Sanket, Pallavi, Ahana, Agastya',n:4}};
 const PAY=[
  {d:'Dec 21',what:'Private night walk, Pasión Costa Rica',by:'Pallavi',f:'dhruva',amt:529.60,src:'Email receipt (incl. $20.75 service fee)'},
@@ -779,6 +782,7 @@ function payments(){
  <div class="famgrid">${keys.map(k=>`<div class="fam"><h3>${esc(FAM[k].name)}</h3><p class="note">${esc(FAM[k].who)} · ${FAM[k].n} people</p><dl><dt>Paid</dt><dd>${$$(paid[k])}</dd><dt>Fair share</dt><dd>${$$(total*FAM[k].n/people)}</dd><dt>${bal[k]>=0?'Gets back':'Owes'}</dt><dd class="${bal[k]>=0?'pos':'neg'}">${$$(Math.abs(bal[k]))}</dd></dl></div>`).join('')}</div>
  <h2 class="ph2">Everything paid so far</h2>
  <div class="ptable"><table><thead><tr><th>Date</th><th>What</th><th>Paid by</th><th class="r">Amount</th></tr></thead><tbody>${PAY.map(p=>`<tr><td>${esc(p.d)}</td><td><b>${esc(p.what)}</b><small>${esc(p.src)}</small></td><td>${esc(p.by)}<small>${esc(FAM[p.f].name)}</small></td><td class="r">${$$(p.amt)}</td></tr>`).join('')}</tbody><tfoot><tr><td></td><td><b>Total</b></td><td></td><td class="r"><b>${$$(total)}</b></td></tr></tfoot></table></div>
+ <h2 class="ph2">Still to book</h2><div class="blk" style="background:var(--tint);border-color:transparent">${TOBOOK.replace(/<h3[^>]*>Still to book<\/h3>/,"")}</div>
  <h2 class="ph2">Not included yet</h2><ul class="miss">${PAYMISS.map(([a,b])=>`<li><b>${esc(a)}</b> · ${esc(b)}</li>`).join('')}</ul>
  <p class="note">Tell Ahana the amounts for these and the website will update the split.</p></div></section>`;
 }
