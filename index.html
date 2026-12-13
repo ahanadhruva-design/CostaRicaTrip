@@ -754,7 +754,7 @@ const TOBOOK=`    <h3 style="margin-top:18px">Still to book</h3><p class="note" 
     <li><b>Dec 24</b> · Lunch in town (still deciding)</li>
     <li><b>Dec 25</b> · Breakfast: Red Frog Coffee Roaster (confirm Christmas hours on Dec 23–24)</li>
     <li><b>Dec 25</b> · Lunch near LIR: Meztli, Café Europa or La Choza de Laurel (confirm Christmas hours)</li></ul>`;
-const FAM={rao:{name:'Rao family',who:'Gopi, Preethi, Akira',n:3},sesh:{name:'Seshasayee family',who:'Prasanna, Archana, Shreya, Krishna',n:4},dhruva:{name:'Dhruva family',who:'Sanket, Pallavi, Ahana, Agastya',n:4}};
+const FAM={rao:{name:'Rao family',who:'Gopi, Preethi, Akira',n:3},sesh:{name:'Seshasayee/Vijayakumar family',who:'Prasanna, Archana, Shreya, Krishna',n:4},dhruva:{name:'Dhruva family',who:'Sanket, Pallavi, Ahana, Agastya',n:4}};
 const PAY=[
  {d:'Dec 17–21',what:'JW Marriott Costa Elena (all-inclusive)',by:'Sanket',f:'dhruva',amt:2916.00,src:'Marriott confirmation (prepaid Dec 10, taxes and fees included)'},
  {d:'Dec 21',what:'Private night walk, Pasión Costa Rica',by:'Pallavi',f:'dhruva',amt:529.60,src:'Email receipt (incl. $20.75 service fee)'},
@@ -776,8 +776,8 @@ function payments(){
  const paid={},bal={};keys.forEach(k=>{paid[k]=PAY.filter(p=>p.f===k).reduce((a,p)=>a+p.amt,0);bal[k]=paid[k]-total*FAM[k].n/people});
  const cred=keys.filter(k=>bal[k]>0.005).map(k=>({k,v:bal[k]})).sort((a,b)=>b.v-a.v),debt=keys.filter(k=>bal[k]<-0.005).map(k=>({k,v:-bal[k]})).sort((a,b)=>b.v-a.v),moves=[];
  let i=0,j=0;while(i<debt.length&&j<cred.length){const x=Math.min(debt[i].v,cred[j].v);moves.push([debt[i].k,cred[j].k,x]);debt[i].v-=x;cred[j].v-=x;if(debt[i].v<0.005)i++;if(cred[j].v<0.005)j++}
- const pay1=k=>({rao:'Gopi',sesh:'Prasanna',dhruva:'Pallavi or Sanket'}[k]);
- return `<section class="band"><div class="wrap"><h1 class="ph">Payments</h1><p class="note">Who paid for what, and who should Venmo whom. Costs are split by headcount: Rao family 3 people, Seshasayee family 4, Dhruva family 4 (11 total). Payments inside a family don’t count as owing.</p>
+ const pay1=k=>({rao:'Gopi',sesh:'Prasanna or Archana',dhruva:'Pallavi or Sanket'}[k]);
+ return `<section class="band"><div class="wrap"><h1 class="ph">Payments</h1><p class="note">Who paid for what, and who should Venmo whom. Costs are split by headcount: Rao family 3 people, Seshasayee/Vijayakumar family 4, Dhruva family 4 (11 total). Payments inside a family don’t count as owing.</p>
  <div class="settle">${moves.length?moves.map(([a,b,x])=>`<div class="mv"><span>${esc(FAM[a].name)}</span><b>${$$(Math.round(x*100)/100)}</b><span class="arr">→ Venmo ${esc(pay1(b))} (${esc(FAM[b].name)})</span></div>`).join(''):'<p>Everyone is even.</p>'}</div>
  <div class="famgrid">${keys.map(k=>`<div class="fam"><h3>${esc(FAM[k].name)}</h3><p class="note">${esc(FAM[k].who)} · ${FAM[k].n} people</p><dl><dt>Paid</dt><dd>${$$(paid[k])}</dd><dt>Fair share</dt><dd>${$$(total*FAM[k].n/people)}</dd><dt>${bal[k]>=0?'Gets back':'Owes'}</dt><dd class="${bal[k]>=0?'pos':'neg'}">${$$(Math.abs(bal[k]))}</dd></dl></div>`).join('')}</div>
  <h2 class="ph2">Everything paid so far</h2>
