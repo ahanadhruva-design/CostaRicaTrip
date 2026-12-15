@@ -756,7 +756,7 @@ const TOBOOK=`    <h3 style="margin-top:18px">Still to book</h3><p class="note" 
     <li><b>Dec 25</b> · Lunch near LIR: Meztli, Café Europa or La Choza de Laurel (confirm Christmas hours)</li></ul>`;
 const FAM={rao:{name:'Rao/Narayan family',who:'Gopi, Preethi, Akira',n:3},sesh:{name:'Seshasayee/Vijayakumar family',who:'Prasanna, Archana, Shreya, Krishna',n:4},dhruva:{name:'Dhruva family',who:'Sanket, Pallavi, Ahana, Agastya',n:4}};
 const PAY=[
- {d:'Dec 16 & 25',what:'United flights for all 11 travelers ($1,258.77 per ticket)',by:'Pallavi',f:'dhruva',amt:11*1258.77,alloc:{rao:3*1258.77,sesh:4*1258.77,dhruva:4*1258.77},src:'9 tickets on the United receipt plus Gopi’s and Sanket’s, same price. Each family pays for its own tickets: Rao/Narayan 3, Seshasayee/Vijayakumar 4, Dhruva 4.'},
+ {d:'Dec 16 & 25',what:'United flights for Seshasayee/Vijayakumar and Dhruva (8 tickets × $1,258.77)',by:'Pallavi',f:'dhruva',amt:8*1258.77,alloc:{sesh:4*1258.77,dhruva:4*1258.77},src:'Pallavi also bought Preethi’s and Akira’s tickets, and Gopi and Preethi already paid her back. Gopi booked his own ticket. So only these 8 tickets are left to settle: Seshasayee/Vijayakumar 4, Dhruva 4.'},
  {d:'Dec 21',what:'Private night walk, Pasión Costa Rica',by:'Pallavi',f:'dhruva',amt:529.60,src:'Email receipt (incl. $20.75 service fee)'},
  {d:'Dec 21–23',what:'Villas Refugio Verde (Monteverde Airbnb)',by:'Prasanna',f:'sesh',amt:2682.05,src:'Trip planning sheet (Airbnb total)'},
  {d:'Dec 22',what:'Don Juan private coffee, chocolate & sugarcane tour',by:'Gopi',f:'rao',amt:810.21,src:'Email receipt (incl. 13% tax)'},
@@ -767,7 +767,6 @@ const PAY=[
 const PAYMISS=[
  ['JW Marriott Costa Elena (Dec 17–21)','Booked by Sanket; no amount in email or the sheet.'],
  ['Mayoli Hill Family Villa (Dec 23–25)','Booked by Gopi; the sheet only shows a $1,630 balance, not the total.'],
- ['United flights','Booked by Pallavi for 9 travelers; no amount to split.'],
  ['Rental cars (Dec 17–25)','Booked; no amount or payer in email yet.']
 ];
 const $$=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
